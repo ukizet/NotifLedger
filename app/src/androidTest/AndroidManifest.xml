@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The instrumented tests run in the app's process and write their journal
+  through the app's real ContentResolver, so the fake journal document has to
+  be a registered provider. Exported because the provider and the app under
+  test are different packages.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <provider
+            android:name="org.notifledger.app.testing.InMemoryJournalProvider"
+            android:authorities="org.notifledger.test.journal"
+            android:exported="true" />
+    </application>
+</manifest>

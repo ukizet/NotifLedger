@@ -3,6 +3,9 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+val robolectricVersion = "4.11.1"
+val robolectricSdkJar = "14-robolectric-10818077-i4" // what $robolectricVersion uses for SDK 34
+
 android {
     namespace = "org.notifledger.app"
     compileSdk = 34
@@ -13,6 +16,21 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "0.1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    // Shared fakes (the in-memory journal provider) used by both the JVM
+    // Robolectric tests and the instrumented tests.
+    sourceSets {
+        getByName("test") { java.srcDir("src/sharedTest/java") }
+        getByName("androidTest") { java.srcDir("src/sharedTest/java") }
+    }
+
+    testOptions {
+        unitTests {
+            // Robolectric needs the merged resources and manifest.
+            isIncludeAndroidResources = true
+        }
     }
 
     buildFeatures {
@@ -55,6 +73,15 @@ android {
     }
 }
 
+/**
+ * Robolectric downloads its Android runtime jar through a Maven client that
+ * locks a file in the user's home directory and caches into ~/.m2. The dev
+ * sandbox only allows writes inside the repo, so resolve that exact jar
+ * through Gradle and run Robolectric offline against it. The version has to
+ * match what Robolectric [robolectricVersion] expects for SDK 34.
+ */
+val robolectricRuntime by configurations.creating
+
 dependencies {
     // Compose BOM
     val composeBom = platform("androidx.compose:compose-bom:2024.01.00")
@@ -88,7 +115,44 @@ dependencies {
     // Lucide icons for Compose
     implementation("com.composables:icons-lucide-android:1.1.0")
 
-    // Tests
+    // JVM unit tests
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.yaml:snakeyaml:2.0")
+    testImplementation("io.kotest:kotest-property:5.8.1")
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
+
+    // Robolectric: Android framework classes in JVM tests
+    testImplementation("org.robolectric:robolectric:$robolectricVersion")
+    testImplementation("androidx.test:core-ktx:1.5.0")
+    testImplementation("androidx.test.ext:junit-ktx:1.1.5")
+
+    // Compose behavior tests (JVM under Robolectric and on-device instrumented tests)
+    testImplementation(composeBom)
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    androidTestImplementation(composeBom)
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4")
+
+    // Instrumented tests
+    androidTestImplementation("androidx.test.ext:junit:1.1.5")
+    androidTestImplementation("androidx.test:runner:1.5.2")
+    androidTestImplementation("androidx.test:rules:1.5.0")
+
+    // Provides the ComponentActivity that createComposeRule() hosts when the
+    // app under test has no launcher activity of its own.
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
+
+    // Robolectric's Android runtime jar, resolved by Gradle instead of by
+    // Robolectric's own Maven client (see the Test task setup below).
+    robolectricRuntime("org.robolectric:android-all-instrumented:$robolectricSdkJar")
+}
+
+tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
+    // Robolectric intercepts FileDescriptor and reflects into java.io, which
+    // JDK 17 refuses to open by default.
+    jvmArgs("--add-opens=java.base/java.io=ALL-UNNAMED")
+
+    doFirst {
+        systemProperty("robolectric.offline", "true")
+        systemProperty("robolectric.dependency.dir", robolectricRuntime.singleFile.parentFile.absolutePath)
+    }
 }

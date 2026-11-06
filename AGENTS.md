@@ -30,7 +30,8 @@ work yourself.
   research, review, and scoped implementation are good candidates. Pick the
   agent whose role matches the task (implementation, review, testing, UI); if
   none matches, do the task yourself.
-- **Partition work by file** (see below) when dispatching multiple agents.
+- **Partition work by file** (see below) when dispatching multiple agents: a
+  file can be worked on by only one agent at a time.
 - **Verify every delegate's work yourself** — run the build and the tests. A
   subagent's summary is not evidence.
 - **Read `AGENTS.md` before starting** — this file is the single source of truth
@@ -46,7 +47,9 @@ ownership** to prevent edit conflicts:
   reference clone above may be read, never written.
 - **One file, one owner.** Each file is owned by exactly one agent for the
   duration of the task. No two agents may edit the same file concurrently.
-  Assign every target file to a single agent in the task prompt.
+  Assign every target file to a single agent in the task prompt. When two
+  tasks both need one file, serialize them: the second agent starts only after
+  the first has finished and its changes have landed.
 - **Partition by file, not by region.** Don't ask two agents to edit different
   regions of the same file (e.g., "agent A owns the top bar, agent B owns the
   bottom bar" of one screen). Region-level splits cause merge clobbering and
@@ -98,9 +101,11 @@ ownership** to prevent edit conflicts:
   even though warm-cache builds pass. Use `$ANDROID_HOME`, not
   `ANDROID_SDK_ROOT` — the android module only exports the former.
 - No pre-commit hooks. CI (`.github/workflows/android.yml`) runs
-  `assembleDebug testDebugUnitTest` on pushes and PRs to `develop` and
-  `master`, and builds a signed release APK on `v*` tags. Run the build and the
-  tests locally before pushing — CI is a backstop, not the first check.
+  `assembleDebug testDebugUnitTest assembleDebugAndroidTest` on pushes and PRs
+  to `develop` and `master` (the instrumented tests are compiled, not run —
+  they need a device), and builds a signed release APK on `v*` tags. Run the
+  build and the tests locally before pushing — CI is a backstop, not the first
+  check.
 
 ## Device etiquette (the user runs their coding agent on the same phone)
 
@@ -126,20 +131,46 @@ ownership** to prevent edit conflicts:
 - Single test method:
   `./gradlew testDebugUnitTest --tests "*.ParserEngineTest.parse*"`
 - Install on device: `./gradlew installDebug`
+- Compile the instrumented tests without a device:
+  `./gradlew assembleDebugAndroidTest`
+- Run the instrumented tests (needs a connected device or emulator):
+  `./gradlew connectedDebugAndroidTest`
 - No `lint`/`detekt`/`ktlint` is configured. AGP's built-in
   `./gradlew lintDebug` runs but is not part of the CI workflow, so nothing
   gates on it.
 
 ## Tests
 
-- Tests are **JVM unit tests only** (`app/src/test/...`, plain JUnit 4). No
-  Robolectric, no MockK/Mockito, and `app/src/androidTest` is empty — there are
-  no instrumented tests.
-- Anything needing Android framework classes must be unit-testable without a
-  device, or restructured. Don't assert on `Context`/`Uri`/framework types in
-  unit tests without adding Robolectric first.
-- Test packages mirror `main`: `parser`, `journal`, `notification`, `settings`,
-  `filters`, `log`, `stats`, `ui`, and `ui/components`.
+Three layers, all on plain JUnit 4. Pick the lowest one that can honestly cover
+the behaviour.
+
+- **JVM unit tests** (`app/src/test/...`) — the default. Pure logic (parser,
+  journal text, stats, filters, settings codecs) has no Android dependency and
+  belongs here. Property-based tests use `io.kotest:kotest-property`: run
+  `checkAll` inside `runBlocking`, keep test functions block-bodied (JUnit only
+  accepts void), and put shared generators in `testing/Generators.kt`. Assert
+  real invariants, not a restatement of the implementation.
+- **Robolectric tests** (`app/src/test/...`, `@RunWith(AndroidJUnit4::class)`) —
+  framework classes without a device: the real `NotifLedgerApp`, DataStore,
+  `NotificationManager`, `JournalRepository` against the fake content provider,
+  the ViewModels, and Compose behaviour tests for the stateless components.
+  `src/test/resources/robolectric.properties` pins the SDK. Robolectric must
+  run offline against the `android-all-instrumented` jar resolved by Gradle
+  (see the Test task setup in `app/build.gradle.kts`); its own Maven client
+  writes a lock file outside the repo, which the sandbox refuses.
+- **Instrumented tests** (`app/src/androidTest/...`) — the paths a JVM test
+  cannot cover honestly: `MainActivity` navigation, the manual-entry journey,
+  real `ContentResolver` document modes, real notifications. They need a
+  connected device or emulator (`./gradlew connectedDebugAndroidTest`); CI
+  compiles but does not run them.
+
+Fakes live in `app/src/sharedTest/java`, which is wired into both the `test`
+and `androidTest` source sets: `InMemoryJournalProvider` serves a journal
+document over `content://` and `JournalDocuments.kt` reads and writes it.
+There is deliberately **no mocking framework** — write a fake instead.
+
+Test packages mirror `main`: `parser`, `journal`, `notification`, `settings`,
+`filters`, `log`, `stats`, `ui`, and `ui/components`.
 
 ## Architecture (deliberately non-standard)
 

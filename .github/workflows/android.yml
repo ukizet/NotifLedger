@@ -41,7 +41,9 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Build and test
-        run: ./gradlew assembleDebug testDebugUnitTest --console=plain
+        # The instrumented tests need a device, so CI only compiles them; that
+        # still catches source rot without an emulator.
+        run: ./gradlew assembleDebug testDebugUnitTest assembleDebugAndroidTest --console=plain
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')

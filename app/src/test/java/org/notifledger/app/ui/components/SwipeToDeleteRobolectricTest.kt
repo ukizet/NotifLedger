@@ -1,0 +1,105 @@
+package org.notifledger.app.ui.components
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.Text
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.TouchInjectionScope
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.unit.dp
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.notifledger.app.ui.NotifLedgerTheme
+
+/**
+ * The swipe gesture itself. A delete needs a rightward drag that starts in the
+ * left third of the row and ends past half of it; a leftward drag is clamped
+ * to zero and never deletes. The tag comes from the test, not the component.
+ */
+@RunWith(AndroidJUnit4::class)
+class SwipeToDeleteRobolectricTest {
+
+    @get:Rule
+    val compose = createComposeRule()
+
+    private var deletes = 0
+
+    @Test
+    fun `dragging right past the delete threshold deletes`() {
+        renderSwipe()
+
+        swipe { swipeRight(startX = width * 0.02f, endX = width * 0.9f) }
+
+        assertEquals(1, deletes)
+    }
+
+    @Test
+    fun `dragging right below the delete threshold does not delete`() {
+        renderSwipe()
+
+        swipe { swipeRight(startX = width * 0.02f, endX = width * 0.4f) }
+
+        assertEquals(0, deletes)
+    }
+
+    @Test
+    fun `dragging right from outside the start zone does not delete`() {
+        renderSwipe()
+
+        swipe { swipeRight(startX = width * 0.7f, endX = width * 0.95f) }
+
+        assertEquals(0, deletes)
+    }
+
+    @Test
+    fun `dragging left does not delete`() {
+        renderSwipe()
+
+        swipe { swipeLeft(startX = width * 0.2f, endX = 0f) }
+
+        assertEquals(0, deletes)
+    }
+
+    @Test
+    fun `a disabled swipe ignores the gesture`() {
+        renderSwipe(enabled = false)
+
+        swipe { swipeRight(startX = width * 0.02f, endX = width * 0.9f) }
+
+        assertEquals(0, deletes)
+    }
+
+    private fun renderSwipe(enabled: Boolean = true) {
+        compose.setContent {
+            NotifLedgerTheme {
+                SwipeToDelete(
+                    onDelete = { deletes++ },
+                    enabled = enabled,
+                    modifier = Modifier.fillMaxWidth().testTag(SWIPE_TAG),
+                ) {
+                    Box(Modifier.fillMaxWidth().height(60.dp)) {
+                        Text("Swipe me")
+                    }
+                }
+            }
+        }
+    }
+
+    private fun swipe(gesture: TouchInjectionScope.() -> Unit) {
+        compose.onNodeWithTag(SWIPE_TAG).performTouchInput(gesture)
+        compose.waitForIdle()
+    }
+
+    private companion object {
+        const val SWIPE_TAG = "swipe-to-delete"
+    }
+}
