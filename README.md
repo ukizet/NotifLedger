@@ -23,9 +23,9 @@ typed in twice.
 
 ## Why NotifLedger
 
-You have already read the notification: *Betalt 184,50 kr hos Rema 1000*. Opening an expense
-app and typing that in afterwards is make-work — and the number you type is less accurate
-than the one the bank sent you.
+You have already read the notification: *Card purchase 42.50 EUR at Corner Market*. Opening an
+expense app and typing that in afterwards is make-work — and the number you type is less
+accurate than the one the bank sent you.
 
 Most expense trackers want an account, a subscription or a sync service, and then keep your
 transaction history somewhere you cannot `grep`. NotifLedger does none of that. It watches
@@ -53,10 +53,12 @@ even by accident.
 
 **Parsing — one generic heuristic, no per-bank rules**
 
-- Prefers the number a currency marker sits next to (`kr`, `NOK`, `€`, …), skips card masks
-  (`*1234`) and dates, then falls back to the first parseable number in the body, then the title.
+- Prefers the number a currency symbol or code sits next to (`€`, `$`, `£`, `USD`, `EUR`, …),
+  skips card masks (`*1234`) and dates, then falls back to the first parseable number in the
+  body, then the title.
 - The notification title becomes the payee, so entries read like the notification did.
-- Handles Norwegian decimals (`184,50`) and grouped amounts (`1.234,56`, `1 234,56`).
+- Handles both decimal conventions — `184,50` as well as `184.50` — and grouped amounts
+  (`1.234,56`, `1 234,56`).
   Whitespace-separated digit groups merge only when they read as thousands blocks, so
   `1234 184,50` is a reference number plus 184.50 — not 1234184.50.
 - A notification with no number in it still posts a best-effort entry (title as payee, no amount)
@@ -77,9 +79,9 @@ even by accident.
 - The money leg is filled in for you, so an entry is complete on arrival:
 
   ```
-  2026-12-03 Betalt
-      expenses:groceries              184.50 NOK
-      assets:bank:checking           -184.50 NOK
+  2026-12-03 Corner Market
+      expenses:groceries               42.50 EUR
+      assets:bank:checking            -42.50 EUR
   ```
 
 - Before every overwrite the previous content is copied to a timestamped
