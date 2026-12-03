@@ -16,6 +16,7 @@ typed in twice.
 <a href="LICENSE.txt"><img src="https://img.shields.io/badge/license-GPL--3.0-34d399?style=flat-square&labelColor=0c0e12" alt="GPL-3.0"></a>
 
 <a href="https://github.com/ukizet/NotifLedger/releases/latest"><img src="https://img.shields.io/badge/Download-APK-34d399?style=for-the-badge&labelColor=0c0e12&logo=android&logoColor=white" alt="Download the Android APK" height="40"></a>
+<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22org.notifledger.app%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fukizet%2FNotifLedger%22%2C%22author%22%3A%22ukizet%22%2C%22name%22%3A%22NotifLedger%22%7D"><img src="assets/readme/badge_obtainium.png" alt="Add to Obtainium" height="48"></a>
 
 [Architecture](docs/architecture.md) · [Design rules](AGENTS.md) · [Releases](https://github.com/ukizet/NotifLedger/releases)
 
@@ -122,6 +123,10 @@ even by accident.
 You need Android 8.0 (API 26) or newer. Grab `app-release.apk` from the
 [latest release](https://github.com/ukizet/NotifLedger/releases/latest) and install it (Android
 will ask you to allow installing apps from this source).
+
+Prefer to have updates handled for you? **Add to Obtainium** above hands this repo to
+[Obtainium](https://github.com/ImranR98/Obtainium), which watches the releases here and updates the
+installed app in place.
 
 Open the app and follow the setup checklist:
 
