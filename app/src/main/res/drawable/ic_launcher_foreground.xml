@@ -3,9 +3,9 @@
   Adaptive launcher icon foreground: the NotifLedger mark — two rounded chevrons
   that read as an N, with a notification dot.
 
-  Drawn in the 108dp adaptive canvas. The mark is scaled so its smallest
-  enclosing circle is 31.5dp, i.e. it stays inside the 66dp circle the
-  launcher guarantees to show; anything larger gets cropped by the mask.
+  The letter is centred on the 108dp adaptive canvas, which is what the launcher
+  centres when it masks the icon. The dot is tucked into its top-right corner so
+  the pair still fits inside the 66dp circle the launcher guarantees to show.
   Geometry mirrors assets/readme/logo.svg.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
@@ -15,23 +15,23 @@
     android:viewportHeight="108">
 
     <path
-        android:pathData="M35.59,74.26 L35.59,43.61 L44.63,54.81"
+        android:pathData="M41.54,69.43 L41.54,38.57 L50.64,49.85"
         android:strokeColor="#E6E1E5"
-        android:strokeWidth="8.25"
+        android:strokeWidth="8.31"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
-        android:pathData="M60.34,43.61 L60.34,74.26 L51.3,63.07"
+        android:pathData="M66.46,38.57 L66.46,69.43 L57.36,58.15"
         android:strokeColor="#E6E1E5"
-        android:strokeWidth="8.25"
+        android:strokeWidth="8.31"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
 
     <!-- The dot keeps a background-coloured halo so it never touches the stroke. -->
     <path
-        android:pathData="M57.11,38.9 a10.9,10.9 0 1,0 21.8,0 a10.9,10.9 0 1,0 -21.8,0 Z"
+        android:pathData="M63.79,34.42 a6.82,6.82 0 1,0 13.64,0 a6.82,6.82 0 1,0 -13.64,0 Z"
         android:fillColor="#0C0E12" />
     <path
-        android:pathData="M60.94,38.9 a7.07,7.07 0 1,0 14.14,0 a7.07,7.07 0 1,0 -14.14,0 Z"
+        android:pathData="M65.27,34.42 a5.34,5.34 0 1,0 10.68,0 a5.34,5.34 0 1,0 -10.68,0 Z"
         android:fillColor="#34D399" />
 </vector>
