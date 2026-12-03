@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Adaptive launcher icon foreground: the NotifLedger mark, two rounded chevrons
-  that read as an N with a notification dot. Drawn in a 108dp viewport so the
-  whole mark stays inside the 72dp safe box; the background layer supplies #0C0E12.
+  Adaptive launcher icon foreground: the NotifLedger mark — two rounded chevrons
+  that read as an N, with a notification dot.
+
+  Drawn in the 108dp adaptive canvas. The mark is scaled so its smallest
+  enclosing circle is 31.5dp, i.e. it stays inside the 66dp circle the
+  launcher guarantees to show; anything larger gets cropped by the mask.
   Geometry mirrors assets/readme/logo.svg.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
@@ -12,23 +15,23 @@
     android:viewportHeight="108">
 
     <path
-        android:pathData="M27.56,82.43 L27.56,41.08 L39.76,56.19"
+        android:pathData="M35.59,74.26 L35.59,43.61 L44.63,54.81"
         android:strokeColor="#E6E1E5"
-        android:strokeWidth="11.13"
+        android:strokeWidth="8.25"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
     <path
-        android:pathData="M60.96,41.08 L60.96,82.43 L48.75,67.32"
+        android:pathData="M60.34,43.61 L60.34,74.26 L51.3,63.07"
         android:strokeColor="#E6E1E5"
-        android:strokeWidth="11.13"
+        android:strokeWidth="8.25"
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
 
     <!-- The dot keeps a background-coloured halo so it never touches the stroke. -->
     <path
-        android:pathData="M56.59,34.71 a14.71,14.71 0 1,0 29.42,0 a14.71,14.71 0 1,0 -29.42,0 Z"
+        android:pathData="M57.11,38.9 a10.9,10.9 0 1,0 21.8,0 a10.9,10.9 0 1,0 -21.8,0 Z"
         android:fillColor="#0C0E12" />
     <path
-        android:pathData="M61.76,34.71 a9.54,9.54 0 1,0 19.08,0 a9.54,9.54 0 1,0 -19.08,0 Z"
+        android:pathData="M60.94,38.9 a7.07,7.07 0 1,0 14.14,0 a7.07,7.07 0 1,0 -14.14,0 Z"
         android:fillColor="#34D399" />
 </vector>
