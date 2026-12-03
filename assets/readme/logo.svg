@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="NotifLedger">
+  <title>NotifLedger</title>
+  <rect width="512" height="512" rx="116" fill="#0C0E12"/>
+  <g fill="none" stroke="#E6E1E5" stroke-width="56" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M172 360 L172 152 L233.38 227.99"/>
+    <path d="M340 152 L340 360 L278.62 284.01"/>
+  </g>
+  <circle cx="392" cy="120" r="74" fill="#0C0E12"/>
+  <circle cx="392" cy="120" r="48" fill="#34D399"/>
+</svg>

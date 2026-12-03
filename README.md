@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/readme/logo.png" alt="NotifLedger" width="120">
+
 # NotifLedger
 
 **Your bank already told you what you spent. NotifLedger writes it down.**
