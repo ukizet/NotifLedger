@@ -47,6 +47,7 @@ import org.notifledger.app.journal.JournalEntry
 import org.notifledger.app.model.SortColumn
 import org.notifledger.app.model.SortDirection
 import org.notifledger.app.model.SortOrder
+import org.notifledger.app.ui.CategoryIcons
 import org.notifledger.app.ui.EntrySorting
 import org.notifledger.app.ui.formatDisplayDate
 import org.notifledger.app.ui.toggleSelection
@@ -56,6 +57,7 @@ private val payeeWidth = 140.dp
 private val accountWidth = 170.dp
 private val amountWidth = 100.dp
 private val currencyWidth = 64.dp
+private val iconWidth = 44.dp
 private val deleteWidth = 48.dp
 private val cellPadding = 8.dp
 
@@ -67,10 +69,10 @@ private fun columnWidth(column: SortColumn): Dp = when (column) {
     SortColumn.Currency -> currencyWidth
 }
 
-/** The columns plus the delete gutter; header, dividers, and rows all use it. */
+/** The sortable columns plus the icon and delete gutters; header, dividers, and rows all use it. */
 private val tableWidth: Dp = SortColumn.entries
     .map { columnWidth(it) }
-    .fold(deleteWidth) { total, width -> total + width }
+    .fold(iconWidth + deleteWidth) { total, width -> total + width }
 
 /**
  * Column view of the journal: one row per transaction, one sortable header per
@@ -80,6 +82,7 @@ private val tableWidth: Dp = SortColumn.entries
 @Composable
 fun TransactionTable(
     entries: List<JournalEntry>,
+    icons: Map<String, String>,
     listState: LazyListState,
     sortOrder: SortOrder,
     onSortOrderChange: (SortOrder) -> Unit,
@@ -101,6 +104,7 @@ fun TransactionTable(
             itemsIndexed(entries, key = { _, entry -> entry.lineOffset }) { index, entry ->
                 TransactionTableRow(
                     entry = entry,
+                    icons = icons,
                     selected = entry.lineOffset in selectedOffsets,
                     onClick = {
                         if (selectedOffsets.isEmpty()) {
@@ -134,6 +138,7 @@ private fun TableHeader(
                 onSortOrderChange = onSortOrderChange,
             )
         }
+        Spacer(modifier = Modifier.width(iconWidth))
         Spacer(modifier = Modifier.width(deleteWidth))
     }
 }
@@ -194,6 +199,7 @@ private fun LabelWithSortIndicator(label: String, direction: SortDirection?, ali
 @Composable
 private fun TransactionTableRow(
     entry: JournalEntry,
+    icons: Map<String, String>,
     selected: Boolean,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
@@ -247,6 +253,17 @@ private fun TransactionTableRow(
                 width = currencyWidth,
                 selected = selected,
             )
+            TableCellBox(
+                width = iconWidth,
+                selected = selected,
+                alignment = Alignment.Center,
+            ) {
+                CategoryIcon(
+                    iconId = CategoryIcons.iconFor(entry, icons),
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
         }
         Box(modifier = Modifier.width(deleteWidth), contentAlignment = Alignment.Center) {
             IconButton(onClick = onDelete) {
@@ -260,7 +277,7 @@ private fun TransactionTableRow(
     }
 }
 
-/** One cell; the row's selection colour is painted here so it covers every column. */
+/** One text cell; the row's selection colour is painted by [TableCellBox]. */
 @Composable
 private fun TableCell(
     text: String,
@@ -269,13 +286,10 @@ private fun TableCell(
     weight: FontWeight = FontWeight.Normal,
     alignEnd: Boolean = false,
 ) {
-    val background = if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
-    Box(
-        modifier = Modifier
-            .width(width)
-            .background(background)
-            .padding(horizontal = cellPadding, vertical = 12.dp),
-        contentAlignment = if (alignEnd) Alignment.CenterEnd else Alignment.CenterStart,
+    TableCellBox(
+        width = width,
+        selected = selected,
+        alignment = if (alignEnd) Alignment.CenterEnd else Alignment.CenterStart,
     ) {
         Text(
             text = text,
@@ -285,5 +299,25 @@ private fun TableCell(
             overflow = TextOverflow.Ellipsis,
             textAlign = if (alignEnd) TextAlign.End else TextAlign.Start,
         )
+    }
+}
+
+/** The cell surface: fixed width, selection background, shared padding. */
+@Composable
+private fun TableCellBox(
+    width: Dp,
+    selected: Boolean,
+    alignment: Alignment,
+    content: @Composable () -> Unit,
+) {
+    val background = if (selected) MaterialTheme.colorScheme.secondaryContainer else Color.Transparent
+    Box(
+        modifier = Modifier
+            .width(width)
+            .background(background)
+            .padding(horizontal = cellPadding, vertical = 12.dp),
+        contentAlignment = alignment,
+    ) {
+        content()
     }
 }

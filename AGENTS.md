@@ -141,6 +141,15 @@ ownership** to prevent edit conflicts:
 
 ## Tests
 
+**Never change an existing test without asking the user first.** A red test is
+either a product bug or a test bug, and deciding which is the user's call: fix
+the product, or stop and report the failure. Do not edit, delete, disable, or
+loosen an assertion in a test that existed before your change to make a run go
+green — that includes changing how the test finds nodes. Adding new tests is
+always fine. If a product change legitimately invalidates an existing test,
+stop and ask first: name the test, quote the failure, and say what you would
+change and why. This applies to subagents you dispatch as well.
+
 Three layers, all on plain JUnit 4. Pick the lowest one that can honestly cover
 the behaviour.
 
@@ -260,7 +269,7 @@ instruction.
 From the completed review rounds in `docs/TODO.md`; don't reopen without a new
 instruction:
 
-- `MainViewModel.simulateNotification` bypasses categorization rules and
+- `SettingsViewModel.simulateNotification` bypasses categorization rules and
   hardcodes `expenses:unknown`; `NotificationHandler.DEFAULT_EXPENSE_ACCOUNT`
   stays separate.
 - No read-back verification after SAF writes; backups can degrade if the user

@@ -8,9 +8,9 @@
   # Android SDK & tools
   android = {
     enable = true;
-    platforms.version = ["34"]; # Match your compileSdk/targetSdk
-    buildTools.version = ["34.0.0" "33.0.1"]; # Match your buildToolsVersion
-    platformTools.version = "36.0.0"; # adb, fastboot, etc.
+    platforms.version = ["37.1"]; # Matches compileSdk in app/build.gradle.kts
+    buildTools.version = ["36.0.0"]; # Matches buildToolsVersion in app/build.gradle.kts
+    platformTools.version = "37.0.3"; # adb, fastboot, etc.
     emulator.enable = false; # Keep disabled unless you need emulators
   };
 
@@ -38,12 +38,12 @@
 
   enterShell = ''
     export NIXPKGS_ALLOW_UNFREE=1
-    export PATH="$ANDROID_SDK_ROOT/platform-tools:$ANDROID_SDK_ROOT/build-tools/34.0.0:$PATH"
+    export PATH="$ANDROID_SDK_ROOT/platform-tools:$ANDROID_SDK_ROOT/build-tools/36.0.0:$PATH"
 
     # AGP downloads aapt2 from Maven; that build is a generic-Linux binary and
     # NixOS refuses to start it (no nix-ld). The SDK build-tools copy is patched
     # by nixpkgs and runs, so point AGP at it.
-    export GRADLE_OPTS="-Dorg.gradle.project.android.aapt2FromMavenOverride=$ANDROID_HOME/build-tools/34.0.0/aapt2"
+    export GRADLE_OPTS="-Dorg.gradle.project.android.aapt2FromMavenOverride=$ANDROID_HOME/build-tools/36.0.0/aapt2"
 
     # Keep Gradle's home (wrapper, daemon, caches) inside the repo instead of
     # ~/.gradle. Gitignored in .gitignore.

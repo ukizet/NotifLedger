@@ -43,6 +43,15 @@ class SettingsCodecsPropertyTest {
     }
 
     @Test
+    fun `encodable category icons round-trip`() {
+        runBlocking {
+            checkAll(Arb.map(arbAccount, arbIconId)) { icons ->
+                assertEquals(icons, SettingsCodecs.decodeCategoryIcons(SettingsCodecs.encodeCategoryIcons(icons)))
+            }
+        }
+    }
+
+    @Test
     fun `the filter limit is never below one`() {
         runBlocking {
             checkAll(Arb.int()) { limit ->
@@ -63,5 +72,20 @@ class SettingsCodecsPropertyTest {
     private val arbSource: Arb<String> =
         Arb.bind(Arb.string(1, 12), Arb.string(1, 12)) { name, domain ->
             "$name.$domain".replace(",", "").trim()
+        }
+
+    /**
+     * The icon format's precondition: neither side may contain the tab or
+     * newline that separate entries, so a value outside that domain cannot
+     * come back unchanged — which is why the round-trip property claims it.
+     */
+    private val arbAccount: Arb<String> =
+        Arb.bind(Arb.string(1, 8), Arb.string(1, 8)) { head, tail ->
+            "expenses:$head:$tail".replace("\t", "").replace("\n", "")
+        }
+
+    private val arbIconId: Arb<String> =
+        Arb.bind(Arb.string(1, 8), Arb.string(1, 8)) { head, tail ->
+            "$head-$tail".replace("\t", "").replace("\n", "")
         }
 }

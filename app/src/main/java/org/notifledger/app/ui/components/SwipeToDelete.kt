@@ -1,89 +1,75 @@
 package org.notifledger.app.ui.components
 
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.unit.IntOffset
-import kotlin.math.roundToInt
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.composables.icons.lucide.Lucide
+import com.composables.icons.lucide.Trash2
+import org.notifledger.app.R
 
-internal const val SWIPE_START_ZONE_FRACTION = 0.33f
-internal const val SWIPE_DELETE_FRACTION = 0.5f
-
-internal fun isInSwipeStartZone(startX: Float, width: Float): Boolean =
-    width > 0f && startX <= width * SWIPE_START_ZONE_FRACTION
-
-internal fun crossesDeleteThreshold(startX: Float, draggedBy: Float, width: Float): Boolean =
-    width > 0f && startX + draggedBy >= width * SWIPE_DELETE_FRACTION
-
-internal fun updatedDrag(current: Float, dragAmount: Float): Float =
-    (current + dragAmount).coerceAtLeast(0f)
-
+/**
+ * Swipe a row right to delete it, using the Material 3 dismiss box. A leftward
+ * drag is disabled: deleting is the only swipe action on a transaction.
+ */
 @Composable
 fun SwipeToDelete(
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    content: @Composable () -> Unit,
+    content: @Composable RowScope.() -> Unit,
 ) {
-    var dragX by remember { mutableFloatStateOf(0f) }
-    var isPastThreshold by remember { mutableStateOf(false) }
-    val currentOnDelete by rememberUpdatedState(onDelete)
+    val state = rememberSwipeToDismissBoxState()
+    // The background fills the dismiss box, but the card inside it does not, so
+    // it has to stay invisible until a dismissal is actually under way.
+    val backgroundAlpha = animateFloatAsState(
+        targetValue = if (state.targetValue == SwipeToDismissBoxValue.Settled) 0f else 1f,
+        label = "swipeBackgroundAlpha",
+    ).value
 
-    val gestureModifier = if (enabled) {
-        Modifier.pointerInput(Unit) {
-            var startX = 0f
-            var isArmed = false
-            detectHorizontalDragGestures(
-                onDragStart = { offset ->
-                    startX = offset.x
-                    isArmed = isInSwipeStartZone(offset.x, size.width.toFloat())
-                    dragX = 0f
-                    isPastThreshold = false
-                },
-                onHorizontalDrag = { change, dragAmount ->
-                    if (isArmed) {
-                        change.consume()
-                        dragX = updatedDrag(dragX, dragAmount)
-                        isPastThreshold = crossesDeleteThreshold(startX, dragX, size.width.toFloat())
-                    }
-                },
-                onDragEnd = {
-                    if (isPastThreshold) currentOnDelete()
-                    dragX = 0f
-                    isPastThreshold = false
-                },
-                onDragCancel = {
-                    dragX = 0f
-                    isPastThreshold = false
-                },
-            )
-        }
-    } else {
-        Modifier
-    }
-
-    Box(modifier = modifier.then(gestureModifier)) {
-        Box(
-            modifier = Modifier
-                .matchParentSize()
-                .background(if (isPastThreshold) MaterialTheme.colorScheme.errorContainer else Color.Transparent),
-        )
-        Box(
-            modifier = Modifier.offset { IntOffset(dragX.roundToInt(), 0) },
-        ) {
-            content()
+    // confirmValueChange is consulted repeatedly while a drag settles, so the
+    // delete is keyed off the settled value instead: one call per swipe.
+    LaunchedEffect(state.currentValue) {
+        if (state.currentValue == SwipeToDismissBoxValue.StartToEnd) {
+            onDelete()
         }
     }
+
+    SwipeToDismissBox(
+        state = state,
+        backgroundContent = {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .alpha(backgroundAlpha)
+                    .background(MaterialTheme.colorScheme.errorContainer)
+                    .padding(horizontal = 16.dp),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                Icon(
+                    imageVector = Lucide.Trash2,
+                    contentDescription = stringResource(R.string.delete),
+                    tint = MaterialTheme.colorScheme.onErrorContainer,
+                )
+            }
+        },
+        enableDismissFromStartToEnd = enabled,
+        enableDismissFromEndToStart = false,
+        modifier = modifier,
+        content = content,
+    )
 }

@@ -25,7 +25,6 @@ import org.notifledger.app.model.FilterMode
 import org.notifledger.app.model.SortOrder
 import org.notifledger.app.model.Transaction
 import org.notifledger.app.model.TransactionFilter
-import org.notifledger.app.parser.ParserEngine
 import org.notifledger.app.settings.SettingsManager
 import java.io.File
 
@@ -77,6 +76,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     val isLoading: StateFlow<Boolean> = app.journalSession.isLoading
 
+    val canUndo: StateFlow<Boolean> = app.journalHistory.canUndo
+
+    val canRedo: StateFlow<Boolean> = app.journalHistory.canRedo
+
     /** Filtered + sorted + paginated entries ready for the UI. */
     val entryPage: StateFlow<EntryPage> = combine(
         app.journalSession.entries,
@@ -104,6 +107,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList()
     )
 
+    /** Chosen Lucide icon per category account, shown on every transaction. */
+    val categoryIcons: StateFlow<Map<String, String>> = app.settings.categoryIcons.stateIn(
+        viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap()
+    )
+
     init {
         viewModelScope.launch {
             _sortOrder.value = SortOrder.fromValue(settings.sortOrder.first())
@@ -118,7 +126,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             settings.displayMode.collect { _displayMode.value = DisplayMode.fromValue(it) }
         }
         viewModelScope.launch {
-            settings.journalPath.distinctUntilChanged().collect { reload() }
+            settings.undoBufferSize.collect { app.journalHistory.limit = it }
+        }
+        viewModelScope.launch {
+            settings.journalPath.distinctUntilChanged().collect {
+                app.journalHistory.clear()
+                reload()
+            }
         }
         viewModelScope.launch {
             withContext(Dispatchers.IO) {
@@ -227,35 +241,29 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    suspend fun simulateNotification(title: String, text: String): String {
-        val defaultAccount = settings.defaultAccount.first()
-        val defaultCurrency = settings.defaultCurrency.first()
+    fun undo() = stepHistory(undo = true)
 
-        AppLogger.info("Simulate", "Simulating notification")
+    fun redo() = stepHistory(undo = false)
 
-        val result = ParserEngine.parse(title, text, "expenses:unknown", defaultAccount, defaultCurrency)
-        if (result == null) {
-            AppLogger.warn("Simulate", "No number found")
-            emitMessage("No number found in notification text.")
-            return "No number found in notification text."
+    /**
+     * Restores the neighbouring journal state. A restore only applies while the
+     * file still holds what the step expects, so an edit made outside the app
+     * clears the history instead of being silently overwritten.
+     */
+    private fun stepHistory(undo: Boolean) {
+        viewModelScope.launch {
+            val path = settings.journalPath.first()
+            if (path.isBlank()) return@launch
+            val step = if (undo) app.journalHistory.undo() else app.journalHistory.redo()
+            if (step == null) return@launch
+            if (app.journalRepository.restore(path, step.expected, step.restore)) {
+                emitMessage(if (undo) "Undid last change" else "Redid change")
+                reload()
+            } else {
+                app.journalHistory.clear()
+                emitMessage("Journal changed outside the app — undo history cleared")
+            }
         }
-
-        val path = settings.journalPath.first()
-        if (path.isBlank()) {
-            AppLogger.warn("Simulate", "No journal file set")
-            emitMessage("No journal file set.")
-            return "No journal file set."
-        }
-        val writeResult = app.journalRepository.append(path, result)
-        if (writeResult == null) {
-            emitMessage("Save failed — see Logs")
-            return "Save failed — see Logs"
-        }
-        app.journalSession.apply(writeResult.entries)
-        val msg = "Written: ${result.date} ${result.payee} — ${result.postings.firstOrNull()?.let { "${it.amount} ${it.currency}" } ?: ""}"
-        AppLogger.info("Simulate", "Notification written ${result.date}")
-        emitMessage("Simulated: $msg")
-        return msg
     }
 
     private fun getFiltersDir(): File {

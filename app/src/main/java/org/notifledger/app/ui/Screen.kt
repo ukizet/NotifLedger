@@ -13,4 +13,5 @@ sealed class Screen(val route: String) {
     data object Logs : Screen("logs")
     data object Statistics : Screen("statistics")
     data object Settings : Screen("settings")
+    data object CategoryIcons : Screen("category_icons")
 }

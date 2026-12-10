@@ -21,11 +21,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import org.notifledger.app.R
-import org.notifledger.app.ui.MainViewModel
 
+/** Paste a notification, run it through the parser and append it; shows the result. */
 @Composable
 fun SimulateNotificationDialog(
-    viewModel: MainViewModel,
+    onSimulate: suspend (String, String) -> String,
     onDismiss: () -> Unit,
 ) {
     var title by remember { mutableStateOf("") }
@@ -49,7 +49,7 @@ fun SimulateNotificationDialog(
             OutlinedButton(
                 onClick = {
                     scope.launch {
-                        resultMessage = viewModel.simulateNotification(title.trim(), text.trim())
+                        resultMessage = onSimulate(title.trim(), text.trim())
                     }
                 },
             ) {

@@ -57,6 +57,7 @@ class SettingsManagerTest {
         assertEquals(5, settings.filterRowLimit.first())
         assertEquals(emptyList<String>(), settings.notificationSources.first())
         assertEquals("", settings.processedNotificationIds.first())
+        assertEquals(emptyMap<String, String>(), settings.categoryIcons.first())
     }
 
     @Test
@@ -70,6 +71,7 @@ class SettingsManagerTest {
         settings.setDisplayMode("table")
         settings.setNotificationSources(listOf("no.dnb.mobil", "com.vipps"))
         settings.setProcessedNotificationIds("1|a\n2|b")
+        settings.setCategoryIcon("expenses:groceries", "shopping-cart")
 
         assertEquals(
             "content://com.android.providers.downloads.documents/document/42",
@@ -83,6 +85,7 @@ class SettingsManagerTest {
         assertEquals("table", settings.displayMode.first())
         assertEquals(listOf("no.dnb.mobil", "com.vipps"), settings.notificationSources.first())
         assertEquals("1|a\n2|b", settings.processedNotificationIds.first())
+        assertEquals(mapOf("expenses:groceries" to "shopping-cart"), settings.categoryIcons.first())
     }
 
     @Test
@@ -120,6 +123,7 @@ class SettingsManagerTest {
         settings.setDisplayMode("table")
         settings.setNotificationSources(listOf("no.dnb.mobil"))
         settings.setProcessedNotificationIds("1|a")
+        settings.setCategoryIcon("expenses:groceries", "shopping-cart")
 
         val prefs = dataStore.data.first()
         assertEquals("content://journal", prefs[stringPreferencesKey("journal_path")])
@@ -131,5 +135,35 @@ class SettingsManagerTest {
         assertEquals("table", prefs[stringPreferencesKey("display_mode")])
         assertEquals("no.dnb.mobil", prefs[stringPreferencesKey("notification_sources")])
         assertEquals("1|a", prefs[stringPreferencesKey("processed_notification_ids")])
+        assertEquals("expenses:groceries\tshopping-cart", prefs[stringPreferencesKey("category_icons")])
+    }
+
+    @Test
+    fun `a category without an icon stays listed until it is removed`() = runBlocking {
+        settings.setCategoryIcon("expenses:fuel", null)
+        assertEquals(mapOf("expenses:fuel" to ""), settings.categoryIcons.first())
+
+        settings.setCategoryIcon("expenses:fuel", "fuel")
+        assertEquals(mapOf("expenses:fuel" to "fuel"), settings.categoryIcons.first())
+
+        settings.removeCategoryIcon("expenses:fuel")
+        assertEquals(emptyMap<String, String>(), settings.categoryIcons.first())
+    }
+
+    @Test
+    fun `clearing a category icon keeps it listed without an icon`() = runBlocking {
+        settings.setCategoryIcon("expenses:food", "utensils")
+        settings.setCategoryIcon("expenses:food:restaurant", "pizza")
+        assertEquals(
+            mapOf("expenses:food" to "utensils", "expenses:food:restaurant" to "pizza"),
+            settings.categoryIcons.first(),
+        )
+
+        settings.setCategoryIcon("expenses:food:restaurant", null)
+
+        assertEquals(
+            mapOf("expenses:food" to "utensils", "expenses:food:restaurant" to ""),
+            settings.categoryIcons.first(),
+        )
     }
 }

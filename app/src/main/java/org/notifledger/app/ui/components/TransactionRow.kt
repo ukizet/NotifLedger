@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
@@ -29,6 +30,7 @@ import org.notifledger.app.ui.formatDisplayDate
 @Composable
 fun TransactionRow(
     entry: JournalEntry,
+    iconId: String? = null,
     onClick: () -> Unit,
     onDelete: () -> Unit,
     modifier: Modifier = Modifier,
@@ -45,6 +47,7 @@ fun TransactionRow(
     ) {
         TransactionCard(
             entry = entry,
+            iconId = iconId,
             displayDate = displayDate,
             deleteLabel = deleteLabel,
             selected = selected,
@@ -59,6 +62,7 @@ fun TransactionRow(
 @Composable
 private fun TransactionCard(
     entry: JournalEntry,
+    iconId: String?,
     displayDate: String,
     deleteLabel: String,
     selected: Boolean,
@@ -88,14 +92,13 @@ private fun TransactionCard(
         } else {
             CardDefaults.cardColors()
         },
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(12.dp),
         ) {
-            TransactionHeader(displayDate = displayDate, payee = entry.payee)
+            TransactionHeader(displayDate = displayDate, payee = entry.payee, iconId = iconId)
             entry.postings.forEach { posting ->
                 PostingLine(posting = posting)
             }
@@ -104,7 +107,7 @@ private fun TransactionCard(
 }
 
 @Composable
-private fun TransactionHeader(displayDate: String, payee: String) {
+private fun TransactionHeader(displayDate: String, payee: String, iconId: String?) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -122,6 +125,11 @@ private fun TransactionHeader(displayDate: String, payee: String) {
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(3f),
+        )
+        CategoryIcon(
+            iconId = iconId,
+            contentDescription = null,
+            modifier = Modifier.padding(start = 8.dp).size(20.dp),
         )
     }
 }

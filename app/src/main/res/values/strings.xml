@@ -20,8 +20,8 @@
     <!-- Bottom navigation -->
     <string name="nav_rules">Rules</string>
     <string name="nav_journal">Journal</string>
-    <string name="nav_test">Test</string>
     <string name="nav_statistics">Stats</string>
+    <string name="nav_icons">Icons</string>
 
     <!-- Transaction form fields -->
     <string name="amount">Amount</string>
@@ -64,6 +64,8 @@
     <string name="sort_currency_descending">Currency Z–A</string>
     <string name="page_per_page">%1$d per page</string>
     <string name="page_size">Page size</string>
+    <string name="page_size_custom">Custom…</string>
+    <string name="page_size_value">Page size %1$d</string>
     <string name="page_of">Page %1$d of %2$d</string>
     <string name="page_previous">Previous page</string>
     <string name="page_next">Next page</string>
@@ -76,11 +78,15 @@
     <string name="filter_menu_rename">Rename</string>
     <string name="filter_menu_change">Change category</string>
     <string name="filter_menu_delete">Delete</string>
+    <string name="filter_options">Filter options</string>
+    <string name="undo">Undo</string>
+    <string name="redo">Redo</string>
     <string name="filter_name_label">Name</string>
     <string name="filter_account_label">Account</string>
     <string name="filter_account_invalid">Pick an account from the list</string>
     <string name="filter_account_duplicate">This account is already in the row</string>
     <string name="filter_row_limit">Max filter chips</string>
+    <string name="undo_buffer_size">Undo buffer size</string>
     <string name="filter_state_include">Included</string>
     <string name="filter_state_exclude">Excluded</string>
     <string name="filter_state_off">Off</string>
@@ -111,12 +117,29 @@
     <string name="display_mode">Transactions view</string>
     <string name="display_mode_journal_hint">Journal: one card per transaction, with all postings.</string>
     <string name="display_mode_table_hint">Table: one row per transaction, tap a column header to sort.</string>
+    <string name="color_source">Wallpaper colours</string>
+    <string name="color_source_dynamic_hint">Colours follow your wallpaper (Material You).</string>
+    <string name="color_source_amoled_hint">Built-in colours with a pure-black dark theme.</string>
+    <string name="preferred_dark_theme">Preferred dark theme</string>
+    <string name="preferred_dark_theme_black">Black — pure black background, easier on OLED.</string>
+    <string name="preferred_dark_theme_dark">Dark — elevated greys from the Material palette.</string>
     <string name="journal_file">Journal file</string>
     <string name="select_journal_file">Select journal file</string>
     <string name="listener_status_on">Listening for notifications</string>
     <string name="listener_status_off">Not listening</string>
     <string name="listener_status_on_hint">NotifLedger can capture notifications from allowed sources.</string>
     <string name="listener_status_off_hint">Notification listener access is disabled. Tap to enable.</string>
+    <string name="category_icons">Category icons</string>
+    <string name="category_icons_empty">No categories yet. Tap Add icon to category.</string>
+    <string name="add_icon_to_category">Add icon to category</string>
+    <string name="search_categories">Search categories…</string>
+    <string name="no_matching_categories">No matching categories.</string>
+    <string name="choose_icon">Choose an icon</string>
+    <string name="icon_search">Search icons…</string>
+    <string name="icon_default">Default</string>
+    <string name="logs_hint">In-app activity log.</string>
+    <string name="test_notification">Test notification</string>
+    <string name="test_notification_hint">Paste a notification to test parsing and writing.</string>
 
     <!-- Notification sources -->
     <string name="notification_sources">Notification sources</string>

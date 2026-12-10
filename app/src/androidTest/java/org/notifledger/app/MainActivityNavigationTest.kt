@@ -5,6 +5,7 @@ import androidx.compose.ui.test.junit4.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -54,18 +55,23 @@ class MainActivityNavigationTest {
     }
 
     @Test
-    fun bottomBarReachesLogsRulesAndJournal() {
+    fun bottomBarReachesRulesJournalAndIconsAndSettingsReachesLogs() {
         ActivityScenario.launch(MainActivity::class.java).use {
-            compose.onNodeWithText("Logs").performClick()
-            compose.onNodeWithText("Entries").assertIsDisplayed()
-
-            compose.onNodeWithContentDescription("Back").performClick()
             compose.onNodeWithText("Rules").performClick()
             compose.onNodeWithText("Add rule").assertIsDisplayed()
 
             compose.onNodeWithContentDescription("Back").performClick()
             compose.onNodeWithText("Journal").performClick()
             compose.onNodeWithText("No journal file selected or file is empty.").assertIsDisplayed()
+
+            compose.onNodeWithContentDescription("Back").performClick()
+            compose.onNodeWithText("Icons").performClick()
+            compose.onNodeWithText("Add icon to category").assertIsDisplayed()
+
+            compose.onNodeWithContentDescription("Back").performClick()
+            compose.onNodeWithText("Settings").performClick()
+            compose.onNodeWithText("Logs").performScrollTo().performClick()
+            compose.onNodeWithText("Entries").assertIsDisplayed()
         }
     }
 

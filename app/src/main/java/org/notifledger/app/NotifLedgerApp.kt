@@ -6,6 +6,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import org.notifledger.app.journal.JournalHistory
 import org.notifledger.app.journal.JournalRepository
 import org.notifledger.app.journal.JournalSession
 import org.notifledger.app.log.AppLogger
@@ -14,6 +16,7 @@ import org.notifledger.app.notification.NotificationHelper
 import org.notifledger.app.parser.RuleIO
 import org.notifledger.app.settings.SettingsManager
 import org.notifledger.app.settings.dataStore
+import org.notifledger.app.ui.components.warmCategoryIconRegistry
 import java.io.File
 
 class NotifLedgerApp : Application() {
@@ -21,7 +24,10 @@ class NotifLedgerApp : Application() {
     lateinit var settings: SettingsManager
         private set
 
-    val journalRepository = JournalRepository(this)
+    /** Undo/redo chain of journal states, shared by the repository and the UI. */
+    val journalHistory = JournalHistory()
+
+    val journalRepository = JournalRepository(this, journalHistory)
 
     /** In-memory parsed-journal state shared by the per-screen ViewModels. */
     val journalSession = JournalSession(this)
@@ -44,6 +50,9 @@ class NotifLedgerApp : Application() {
         settings = SettingsManager(dataStore)
         cachedRules = loadRules()
         NotificationHelper.showListeningNotification(this)
+        // The Lucide name registry builds all ~1,520 icons on first use; warming
+        // it here keeps that off the first journal render's critical path.
+        writeScope.launch { warmCategoryIconRegistry() }
         AppLogger.info("App", "Application started")
     }
 

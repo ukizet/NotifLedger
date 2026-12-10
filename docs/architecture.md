@@ -28,7 +28,7 @@ flowchart TB
 
     subgraph storage["Storage"]
         journal["hledger journal file<br/>content:// URI via SAF"]
-        datastore["DataStore Preferences<br/>journal path, accounts, sources, sort, page size"]
+        datastore["DataStore Preferences<br/>journal path, accounts, sources, sort, page size,<br/>category icons"]
         files["App-internal filesDir<br/>rules/categorization.yaml<br/>filters/filters.yaml<br/>logs/notifledger.log<br/>backups/journal_backup_&lt;ts&gt;.txt"]
     end
 
@@ -169,6 +169,7 @@ flowchart LR
         limit["_pageLimit<br/>from DataStore"]
         filters["_filters<br/>from filters.yaml"]
         page["_page<br/>(transient, resets on<br/>sort/size/filter change)"]
+        icons["categoryIcons<br/>account → Lucide id,<br/>from DataStore"]
     end
 
     combine["combine() in MainViewModel"]
@@ -176,8 +177,8 @@ flowchart LR
 
     subgraph screen["Main screen UI"]
         mode{"display mode"}
-        list["LazyColumn of TransactionRow"]
-        table["TransactionTable: header row + one row per entry<br/>tap a header to sort by that column"]
+        list["LazyColumn of TransactionRow<br/>category icon on the right"]
+        table["TransactionTable: header row + one row per entry<br/>category icon column, tap a header to sort"]
         pager["page footer (prev / Page X of Y / next)"]
         chips["FilterRow chips<br/>tap cycles INCLUDE → EXCLUDE → OFF"]
     end
@@ -190,6 +191,8 @@ flowchart LR
     page --> combine
     combine --> visible
     visible --> mode
+    icons --> list
+    icons --> table
     mode -->|Journal| list
     mode -->|Table| table
     table -->|header tap| sort
@@ -312,16 +315,18 @@ flowchart LR
     Rules["CategorizationRules<br/>payee regex → account"]
     Sources["NotificationSources<br/>allowlisted apps"]
     Logs["Logs<br/>in-app AppLogger feed"]
-    Settings["Settings<br/>journal path, accounts, currency"]
+    Settings["Settings<br/>journal path, accounts, currency,<br/>logs, test"]
+    Icons["CategoryIcons<br/>curated categories + their icons"]
     Stats["Statistics<br/>totals + charts"]
 
     Main --> QuickAdd
     Main --> RawJournal
     Main --> Rules
     Main --> Sources
-    Main --> Logs
+    Main --> Icons
     Main --> Settings
     Main --> Stats
+    Settings --> Logs
 ```
 
 Routes are defined in `Screen.kt`; each destination gets its own ViewModel
@@ -341,6 +346,17 @@ Which view the Main screen shows is chosen in Settings (the Table/Journal
 switch) and stored as `display_mode` in DataStore, so both screens read the
 same setting.
 
+The bottom bar holds Rules / Journal / Stats / Icons / Settings; Logs and the
+Test (simulate) dialog are entries inside Settings. The Category icons pane
+starts empty: "Add icon to category" searches the journal's accounts plus the
+rule accounts and appends the chosen one to the list, tapping a listed category
+picks its icon, and a trailing X removes it. A category added without an icon
+is stored with a blank icon. `CategoryIcons.iconFor` resolves a transaction's
+first posting to its own icon or the nearest ancestor account's
+(`expenses:food:restaurant` → `expenses:food` → `expenses`), and
+`CategoryIcon` draws it through the Lucide library's name lookup, falling back
+to `shapes` for an unassigned or unknown id.
+
 ## 8. Where state lives
 
 ```mermaid
@@ -350,7 +366,7 @@ flowchart TB
     end
 
     subgraph ds["DataStore Preferences (name: settings)"]
-        keys["journal_path, default_account, default_currency,<br/>notification_sources, sort_order, display_mode, page_limit,<br/>filter_row_limit, processed_notification_ids"]
+        keys["journal_path, default_account, default_currency,<br/>notification_sources, sort_order, display_mode, page_limit,<br/>filter_row_limit, processed_notification_ids,<br/>category_icons (tracked account → Lucide id;<br/>blank icon = added, none chosen yet)"]
     end
 
     subgraph internal["app filesDir (internal storage)"]

@@ -63,8 +63,8 @@ fun DonutChart(
         MaterialTheme.colorScheme.secondary,
         MaterialTheme.colorScheme.tertiary,
         MaterialTheme.colorScheme.error,
-        Color(0xFFA5D6A7),
-        Color(0xFFFFB74D),
+        MaterialTheme.colorScheme.primaryFixed,
+        MaterialTheme.colorScheme.tertiaryFixed,
     )
     val otherColor = MaterialTheme.colorScheme.outlineVariant
     val colors = prepared.indices.map { if (merged && it == 6) otherColor else palette[it] }

@@ -10,7 +10,6 @@ import org.notifledger.app.R
 import org.notifledger.app.journal.JournalEntry
 import org.notifledger.app.model.Transaction
 import org.notifledger.app.ui.components.BulkChangeDialog
-import org.notifledger.app.ui.components.SimulateNotificationDialog
 import org.notifledger.app.ui.components.TransactionForm
 
 @Composable
@@ -51,11 +50,9 @@ internal fun MainDialogs(
     entries: List<JournalEntry>,
     editingIndex: Int,
     showBulkChange: Boolean,
-    showSimulateDialog: Boolean,
     selectedOffsets: Set<Int>,
     onClearSelection: () -> Unit,
     onDismissBulkChange: () -> Unit,
-    onDismissSimulate: () -> Unit,
     onDismissEdit: () -> Unit,
 ) {
     val payeeSuggestions by viewModel.existingPayees.collectAsState()
@@ -71,16 +68,6 @@ internal fun MainDialogs(
                 onDismissBulkChange()
             },
             onDismiss = onDismissBulkChange,
-        )
-    }
-
-    if (showSimulateDialog) {
-        SimulateNotificationDialog(
-            viewModel = viewModel,
-            onDismiss = {
-                onDismissSimulate()
-                viewModel.reloadEntries()
-            },
         )
     }
 

@@ -92,7 +92,6 @@ private fun MainScaffold(
     onPickFile: () -> Unit,
 ) {
     var editingIndex by remember { mutableStateOf(-1) }
-    var showSimulateDialog by remember { mutableStateOf(false) }
     var selectedOffsets by remember { mutableStateOf(setOf<Int>()) }
     var showBulkChange by remember { mutableStateOf(false) }
 
@@ -103,7 +102,7 @@ private fun MainScaffold(
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        bottomBar = { MainBottomBar(navController = navController, onSimulate = { showSimulateDialog = true }) },
+        bottomBar = { MainBottomBar(navController = navController) },
         floatingActionButton = {
             FloatingActionButton(onClick = onNavigateToQuickAdd) {
                 Icon(Lucide.Plus, contentDescription = stringResource(R.string.quick_add))
@@ -130,11 +129,9 @@ private fun MainScaffold(
         entries = entries,
         editingIndex = editingIndex,
         showBulkChange = showBulkChange,
-        showSimulateDialog = showSimulateDialog,
         selectedOffsets = selectedOffsets,
         onClearSelection = { selectedOffsets = emptySet() },
         onDismissBulkChange = { showBulkChange = false },
-        onDismissSimulate = { showSimulateDialog = false },
         onDismissEdit = { editingIndex = -1 },
     )
 }

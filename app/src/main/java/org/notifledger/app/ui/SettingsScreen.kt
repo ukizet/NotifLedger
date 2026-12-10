@@ -2,6 +2,7 @@ package org.notifledger.app.ui
 
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -14,6 +15,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import com.composables.icons.lucide.Bell
 import com.composables.icons.lucide.BellOff
 import com.composables.icons.lucide.ChevronRight
@@ -42,9 +45,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.notifledger.app.R
+import org.notifledger.app.model.ColorSource
 import org.notifledger.app.model.DisplayMode
 import org.notifledger.app.ui.components.EditableSettingRow
 import org.notifledger.app.ui.components.NotifLedgerTopAppBar
+import org.notifledger.app.ui.components.SimulateNotificationDialog
 import org.notifledger.app.ui.util.rememberListenerEnabled
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -53,14 +58,19 @@ fun SettingsScreen(
     viewModel: SettingsViewModel,
     onBack: () -> Unit,
     onNavigateToSources: () -> Unit,
+    onNavigateToLogs: () -> Unit,
 ) {
     val context = LocalContext.current
     val defaultAccount by viewModel.defaultAccount.collectAsState()
     val defaultCurrency by viewModel.defaultCurrency.collectAsState()
     val filterLimit by viewModel.filterLimit.collectAsState()
+    val undoBufferSize by viewModel.undoBufferSize.collectAsState()
     val journalPath by viewModel.journalPath.collectAsState()
     val displayMode by viewModel.displayMode.collectAsState()
+    val colorSource by viewModel.colorSource.collectAsState()
+    val blackBackground by viewModel.blackBackground.collectAsState()
     val isListening = rememberListenerEnabled(context)
+    var showSimulateDialog by remember { mutableStateOf(false) }
 
     val pickFileLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
@@ -85,16 +95,31 @@ fun SettingsScreen(
             defaultAccount = defaultAccount,
             defaultCurrency = defaultCurrency,
             filterLimit = filterLimit,
+            undoBufferSize = undoBufferSize,
             journalPath = journalPath,
             displayMode = DisplayMode.fromValue(displayMode),
+            colorSource = ColorSource.fromValue(colorSource),
+            blackBackground = blackBackground,
             isListening = isListening,
             onSelectJournalFile = { pickFileLauncher.launch(arrayOf("*/*")) },
             onNavigateToSources = onNavigateToSources,
+            onNavigateToLogs = onNavigateToLogs,
+            onShowSimulate = { showSimulateDialog = true },
             onSaveDefaultAccount = viewModel::setDefaultAccount,
             onSaveDefaultCurrency = viewModel::setDefaultCurrency,
             onSaveFilterLimit = viewModel::setFilterLimit,
+            onSaveUndoBufferSize = viewModel::setUndoBufferSize,
             onDisplayModeChange = viewModel::setDisplayMode,
+            onColorSourceChange = viewModel::setColorSource,
+            onBlackBackgroundChange = viewModel::setBlackBackground,
             modifier = Modifier.padding(padding),
+        )
+    }
+
+    if (showSimulateDialog) {
+        SimulateNotificationDialog(
+            onSimulate = viewModel::simulateNotification,
+            onDismiss = { showSimulateDialog = false },
         )
     }
 }
@@ -104,20 +129,29 @@ private fun SettingsContent(
     defaultAccount: String,
     defaultCurrency: String,
     filterLimit: Int,
+    undoBufferSize: Int,
     journalPath: String,
     displayMode: DisplayMode,
+    colorSource: ColorSource,
+    blackBackground: Boolean,
     isListening: Boolean,
     onSelectJournalFile: () -> Unit,
     onNavigateToSources: () -> Unit,
+    onNavigateToLogs: () -> Unit,
+    onShowSimulate: () -> Unit,
     onSaveDefaultAccount: (String) -> Unit,
     onSaveDefaultCurrency: (String) -> Unit,
     onSaveFilterLimit: (Int) -> Unit,
+    onSaveUndoBufferSize: (Int) -> Unit,
     onDisplayModeChange: (DisplayMode) -> Unit,
+    onColorSourceChange: (ColorSource) -> Unit,
+    onBlackBackgroundChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
         modifier = modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(16.dp),
     ) {
         ListenerStatusCard(isListening = isListening)
@@ -138,7 +172,44 @@ private fun SettingsContent(
 
         Spacer(Modifier.height(12.dp))
 
-        SourcesCard(onClick = onNavigateToSources)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            ColorSourceSettingRow(
+                source = colorSource,
+                onSourceChange = onColorSourceChange,
+            )
+
+            Spacer(Modifier.height(12.dp))
+        }
+
+        DarkThemeSettingRow(
+            blackBackground = blackBackground,
+            onBlackBackgroundChange = onBlackBackgroundChange,
+        )
+
+        Spacer(Modifier.height(12.dp))
+
+        SettingsCard(
+            title = stringResource(R.string.notification_sources),
+            hint = stringResource(R.string.notif_sources_intro),
+            onClick = onNavigateToSources,
+        )
+
+        Spacer(Modifier.height(12.dp))
+
+        SettingsCard(
+            title = stringResource(R.string.logs),
+            hint = stringResource(R.string.logs_hint),
+            onClick = onNavigateToLogs,
+        )
+
+        Spacer(Modifier.height(12.dp))
+
+        SettingsCard(
+            title = stringResource(R.string.test_notification),
+            hint = stringResource(R.string.test_notification_hint),
+            onClick = onShowSimulate,
+            showChevron = false,
+        )
 
         Spacer(Modifier.height(12.dp))
 
@@ -158,9 +229,18 @@ private fun SettingsContent(
 
         Spacer(Modifier.height(12.dp))
 
-        FilterLimitSettingRow(
+        EditableIntSettingRow(
+            title = stringResource(R.string.filter_row_limit),
             value = filterLimit,
             onSave = onSaveFilterLimit,
+        )
+
+        Spacer(Modifier.height(12.dp))
+
+        EditableIntSettingRow(
+            title = stringResource(R.string.undo_buffer_size),
+            value = undoBufferSize,
+            onSave = onSaveUndoBufferSize,
         )
     }
 }
@@ -169,10 +249,6 @@ private fun SettingsContent(
 private fun JournalFileCard(journalPath: String, onSelectFile: () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-        ),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(stringResource(R.string.journal_file), style = MaterialTheme.typography.titleSmall)
@@ -193,31 +269,35 @@ private fun JournalFileCard(journalPath: String, onSelectFile: () -> Unit) {
     }
 }
 
+/** A settings entry: opens a screen, or runs an action when [showChevron] is false. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SourcesCard(onClick: () -> Unit) {
+private fun SettingsCard(
+    title: String,
+    hint: String,
+    onClick: () -> Unit,
+    showChevron: Boolean = true,
+) {
     Card(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-        ),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(stringResource(R.string.notification_sources), style = MaterialTheme.typography.titleSmall)
+                Text(title, style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = stringResource(R.string.notif_sources_intro),
+                    text = hint,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Icon(Lucide.ChevronRight, contentDescription = null)
+            if (showChevron) {
+                Icon(Lucide.ChevronRight, contentDescription = null)
+            }
         }
     }
 }
@@ -227,10 +307,6 @@ private fun SourcesCard(onClick: () -> Unit) {
 private fun DisplayModeSettingRow(mode: DisplayMode, onModeChange: (DisplayMode) -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-        ),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth().padding(16.dp),
@@ -258,20 +334,79 @@ private fun DisplayModeSettingRow(mode: DisplayMode, onModeChange: (DisplayMode)
     }
 }
 
+/** Pure black or the Material baseline neutrals, whatever the colour source is. */
 @Composable
-private fun FilterLimitSettingRow(value: Int, onSave: (Int) -> Unit) {
+private fun DarkThemeSettingRow(blackBackground: Boolean, onBlackBackgroundChange: (Boolean) -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.preferred_dark_theme), style = MaterialTheme.typography.titleSmall)
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = stringResource(
+                        if (blackBackground) R.string.preferred_dark_theme_black
+                        else R.string.preferred_dark_theme_dark
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(
+                checked = blackBackground,
+                onCheckedChange = onBlackBackgroundChange,
+            )
+        }
+    }
+}
+
+/** Wallpaper colours or the app's own schemes — Android 12 and later only. */
+@Composable
+private fun ColorSourceSettingRow(source: ColorSource, onSourceChange: (ColorSource) -> Unit) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.color_source), style = MaterialTheme.typography.titleSmall)
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = stringResource(
+                        if (source == ColorSource.Dynamic) R.string.color_source_dynamic_hint
+                        else R.string.color_source_amoled_hint
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Switch(
+                checked = source == ColorSource.Dynamic,
+                onCheckedChange = { isDynamic ->
+                    onSourceChange(if (isDynamic) ColorSource.Dynamic else ColorSource.BuiltIn)
+                },
+            )
+        }
+    }
+}
+
+/** A numeric setting: shows its value, and swaps in a field to change it. */
+@Composable
+private fun EditableIntSettingRow(title: String, value: Int, onSave: (Int) -> Unit) {
     var editing by remember { mutableStateOf(false) }
     var input by remember { mutableStateOf("") }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant,
-        ),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(stringResource(R.string.filter_row_limit), style = MaterialTheme.typography.titleSmall)
+            Text(title, style = MaterialTheme.typography.titleSmall)
             Spacer(Modifier.height(4.dp))
             if (editing) {
                 OutlinedTextField(
@@ -325,7 +460,6 @@ private fun ListenerStatusCard(isListening: Boolean) {
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp),
         colors = CardDefaults.cardColors(containerColor = containerColor),
     ) {
         Row(

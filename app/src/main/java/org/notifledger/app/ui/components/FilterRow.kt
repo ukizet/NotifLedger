@@ -1,8 +1,7 @@
 package org.notifledger.app.ui.components
 
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,21 +11,22 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.SelectableChipColors
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,20 +36,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.composables.icons.lucide.Check
+import com.composables.icons.lucide.ChevronDown
 import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Minus
 import com.composables.icons.lucide.Plus
 import org.notifledger.app.R
 import org.notifledger.app.model.FilterMode
 import org.notifledger.app.model.TransactionFilter
-import org.notifledger.app.ui.FilterAddGreen
 
 @Composable
 fun FilterRow(
@@ -115,33 +115,30 @@ private fun AddFilterButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Button(
-        onClick = onClick,
-        modifier = modifier.heightIn(min = 40.dp),
-        colors = if (isFirst) {
-            ButtonDefaults.buttonColors(
-                containerColor = FilterAddGreen,
-                contentColor = Color.White,
-            )
-        } else {
-            ButtonDefaults.buttonColors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        },
-    ) {
-        Icon(
-            Lucide.Plus,
-            contentDescription = null,
-            modifier = Modifier.size(16.dp),
-        )
-        Spacer(Modifier.width(4.dp))
-        Text(
-            text = stringResource(R.string.filter_add),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+    if (isFirst) {
+        Button(onClick = onClick, modifier = modifier) {
+            AddFilterLabel()
+        }
+    } else {
+        FilledTonalButton(onClick = onClick, modifier = modifier) {
+            AddFilterLabel()
+        }
     }
+}
+
+@Composable
+private fun RowScope.AddFilterLabel() {
+    Icon(
+        Lucide.Plus,
+        contentDescription = null,
+        modifier = Modifier.size(16.dp),
+    )
+    Spacer(Modifier.width(4.dp))
+    Text(
+        text = stringResource(R.string.filter_add),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 @Composable
@@ -211,14 +208,33 @@ private fun FilterChipItem(
     modifier: Modifier = Modifier,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
-    val style = filterChipStyle(mode)
+    val stateLabel = filterChipStateLabel(mode)
 
-    Box(modifier = modifier) {
-        FilterChipSurface(
-            style = style,
-            label = label,
-            onToggle = onToggle,
-            onLongClick = { menuExpanded = true },
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+        FilterChip(
+            selected = mode != FilterMode.OFF,
+            onClick = onToggle,
+            label = {
+                Text(
+                    text = label,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            },
+            leadingIcon = { FilterChipLeadingIcon(mode) },
+            colors = filterChipColors(mode),
+            modifier = Modifier
+                .weight(1f)
+                .semantics { stateDescription = stateLabel },
+        )
+        Icon(
+            imageVector = Lucide.ChevronDown,
+            contentDescription = stringResource(R.string.filter_options),
+            modifier = Modifier
+                .size(FilterChipDefaults.IconSize)
+                .pointerInput(Unit) {
+                    detectTapGestures { menuExpanded = true }
+                },
         )
         FilterChipMenu(
             expanded = menuExpanded,
@@ -230,89 +246,52 @@ private fun FilterChipItem(
     }
 }
 
-private class FilterChipStyle(
-    val containerColor: Color,
-    val contentColor: Color,
-    val leadingIcon: ImageVector?,
-    val stateLabel: String,
-)
-
 @Composable
-private fun filterChipStyle(mode: FilterMode): FilterChipStyle {
-    val containerColor = when (mode) {
-        FilterMode.INCLUDE -> FilterAddGreen
-        FilterMode.EXCLUDE -> MaterialTheme.colorScheme.errorContainer
-        FilterMode.OFF -> MaterialTheme.colorScheme.surfaceVariant
-    }
-    val contentColor = when (mode) {
-        FilterMode.INCLUDE -> Color.White
-        FilterMode.EXCLUDE -> MaterialTheme.colorScheme.onErrorContainer
-        FilterMode.OFF -> MaterialTheme.colorScheme.onSurfaceVariant
-    }
-    val leadingIcon = when (mode) {
+private fun FilterChipLeadingIcon(mode: FilterMode) {
+    val icon = when (mode) {
         FilterMode.INCLUDE -> Lucide.Check
         FilterMode.EXCLUDE -> Lucide.Minus
         FilterMode.OFF -> null
     }
-    val stateLabel = when (mode) {
-        FilterMode.INCLUDE -> stringResource(R.string.filter_state_include)
-        FilterMode.EXCLUDE -> stringResource(R.string.filter_state_exclude)
-        FilterMode.OFF -> stringResource(R.string.filter_state_off)
+    if (icon != null) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            modifier = Modifier.size(FilterChipDefaults.IconSize),
+        )
     }
-    return FilterChipStyle(
-        containerColor = containerColor,
-        contentColor = contentColor,
-        leadingIcon = leadingIcon,
-        stateLabel = stateLabel,
+}
+
+@Composable
+private fun filterChipColors(mode: FilterMode): SelectableChipColors {
+    val isExcluded = mode == FilterMode.EXCLUDE
+    return FilterChipDefaults.filterChipColors(
+        selectedContainerColor = if (isExcluded) {
+            MaterialTheme.colorScheme.errorContainer
+        } else {
+            MaterialTheme.colorScheme.secondaryContainer
+        },
+        selectedLabelColor = if (isExcluded) {
+            MaterialTheme.colorScheme.onErrorContainer
+        } else {
+            MaterialTheme.colorScheme.onSecondaryContainer
+        },
+        selectedLeadingIconColor = if (isExcluded) {
+            MaterialTheme.colorScheme.onErrorContainer
+        } else {
+            MaterialTheme.colorScheme.onSecondaryContainer
+        },
     )
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun FilterChipSurface(
-    style: FilterChipStyle,
-    label: String,
-    onToggle: () -> Unit,
-    onLongClick: () -> Unit,
-) {
-    Surface(
-        shape = RoundedCornerShape(percent = 50),
-        color = style.containerColor,
-        contentColor = style.contentColor,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 40.dp)
-            .semantics { stateDescription = style.stateLabel }
-            .combinedClickable(
-                onClick = onToggle,
-                onLongClick = onLongClick,
-            ),
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .wrapContentHeight(Alignment.CenterVertically)
-                .padding(horizontal = 12.dp),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (style.leadingIcon != null) {
-                Icon(
-                    style.leadingIcon,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                )
-                Spacer(Modifier.width(4.dp))
-            }
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+private fun filterChipStateLabel(mode: FilterMode): String = stringResource(
+    when (mode) {
+        FilterMode.INCLUDE -> R.string.filter_state_include
+        FilterMode.EXCLUDE -> R.string.filter_state_exclude
+        FilterMode.OFF -> R.string.filter_state_off
     }
-}
+)
 
 @Composable
 private fun FilterChipMenu(

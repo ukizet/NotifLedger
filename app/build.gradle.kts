@@ -1,14 +1,18 @@
 plugins {
     id("com.android.application")
-    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
 }
 
-val robolectricVersion = "4.11.1"
-val robolectricSdkJar = "14-robolectric-10818077-i4" // what $robolectricVersion uses for SDK 34
+val robolectricVersion = "4.18.1"
+val robolectricSdkJar = "14-robolectric-10818077-i7" // what $robolectricVersion uses for SDK 34
 
 android {
     namespace = "org.notifledger.app"
-    compileSdk = 34
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "org.notifledger.app"
@@ -22,8 +26,8 @@ android {
     // Shared fakes (the in-memory journal provider) used by both the JVM
     // Robolectric tests and the instrumented tests.
     sourceSets {
-        getByName("test") { java.srcDir("src/sharedTest/java") }
-        getByName("androidTest") { java.srcDir("src/sharedTest/java") }
+        getByName("test") { kotlin.srcDir("src/sharedTest/java") }
+        getByName("androidTest") { kotlin.srcDir("src/sharedTest/java") }
     }
 
     testOptions {
@@ -35,10 +39,6 @@ android {
 
     buildFeatures {
         compose = true
-    }
-
-    composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.8"
     }
 
     signingConfigs {
@@ -68,9 +68,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
-    }
 }
 
 /**
@@ -84,7 +81,7 @@ val robolectricRuntime by configurations.creating
 
 dependencies {
     // Compose BOM
-    val composeBom = platform("androidx.compose:compose-bom:2024.01.00")
+    val composeBom = platform("androidx.compose:compose-bom:2026.12.00")
     implementation(composeBom)
     implementation("androidx.compose.material3:material3")
     implementation("androidx.compose.ui:ui")

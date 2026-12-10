@@ -21,3 +21,6 @@ notifledger-screenshots/
 # Signing material must never be committed
 *.jks
 *.keystore
+
+# Kotlin build and session directory
+.kotlin/

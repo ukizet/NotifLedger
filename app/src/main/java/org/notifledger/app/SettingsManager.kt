@@ -3,10 +3,12 @@ package org.notifledger.app.settings
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import org.notifledger.app.journal.JournalHistory
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -45,6 +47,24 @@ class SettingsManager(private val dataStore: DataStore<Preferences>) {
             prefs[DISPLAY_MODE] ?: DEFAULT_DISPLAY_MODE
         }
 
+    /** Where the app's colours come from: the wallpaper or the built-in schemes. */
+    val colorSource: Flow<String>
+        get() = dataStore.data.map { prefs ->
+            prefs[COLOR_SOURCE] ?: DEFAULT_COLOR_SOURCE
+        }
+
+    /** How many journal writes the undo and redo buttons can step through. */
+    val undoBufferSize: Flow<Int>
+        get() = dataStore.data.map { prefs ->
+            prefs[UNDO_BUFFER_SIZE] ?: DEFAULT_UNDO_BUFFER_SIZE
+        }
+
+    /** Whether the dark theme keeps a pure black background. */
+    val blackBackground: Flow<Boolean>
+        get() = dataStore.data.map { prefs ->
+            prefs[BLACK_BACKGROUND] ?: DEFAULT_BLACK_BACKGROUND
+        }
+
     /** How to sort transactions on the main screen. */
     val sortOrder: Flow<String>
         get() = dataStore.data.map { prefs ->
@@ -61,6 +81,12 @@ class SettingsManager(private val dataStore: DataStore<Preferences>) {
     val filterRowLimit: Flow<Int>
         get() = dataStore.data.map { prefs ->
             prefs[FILTER_ROW_LIMIT] ?: DEFAULT_FILTER_ROW_LIMIT
+        }
+
+    /** Chosen Lucide icon id per account; an account without one inherits its parent's. */
+    val categoryIcons: Flow<Map<String, String>>
+        get() = dataStore.data.map { prefs ->
+            SettingsCodecs.decodeCategoryIcons(prefs[CATEGORY_ICONS] ?: "")
         }
 
     /** Comma-separated list of allowed notification source package names. */
@@ -102,6 +128,24 @@ class SettingsManager(private val dataStore: DataStore<Preferences>) {
         }
     }
 
+    suspend fun setColorSource(source: String) {
+        dataStore.edit { prefs ->
+            prefs[COLOR_SOURCE] = source
+        }
+    }
+
+    suspend fun setBlackBackground(enabled: Boolean) {
+        dataStore.edit { prefs ->
+            prefs[BLACK_BACKGROUND] = enabled
+        }
+    }
+
+    suspend fun setUndoBufferSize(size: Int) {
+        dataStore.edit { prefs ->
+            prefs[UNDO_BUFFER_SIZE] = SettingsCodecs.normalizeUndoBufferSize(size)
+        }
+    }
+
     suspend fun setSortOrder(order: String) {
         dataStore.edit { prefs ->
             prefs[SORT_ORDER] = order
@@ -117,6 +161,25 @@ class SettingsManager(private val dataStore: DataStore<Preferences>) {
     suspend fun setFilterRowLimit(limit: Int) {
         dataStore.edit { prefs ->
             prefs[FILTER_ROW_LIMIT] = SettingsCodecs.normalizeFilterLimit(limit)
+        }
+    }
+
+    /**
+     * Adds a category to the icon list, or updates its icon. A null or blank
+     * [iconId] keeps the category listed with no icon of its own.
+     */
+    suspend fun setCategoryIcon(account: String, iconId: String?) {
+        dataStore.edit { prefs ->
+            val current = SettingsCodecs.decodeCategoryIcons(prefs[CATEGORY_ICONS] ?: "")
+            prefs[CATEGORY_ICONS] = SettingsCodecs.encodeCategoryIcons(current + (account to iconId.orEmpty()))
+        }
+    }
+
+    /** Drops a category from the icon list, along with its icon. */
+    suspend fun removeCategoryIcon(account: String) {
+        dataStore.edit { prefs ->
+            val current = SettingsCodecs.decodeCategoryIcons(prefs[CATEGORY_ICONS] ?: "")
+            prefs[CATEGORY_ICONS] = SettingsCodecs.encodeCategoryIcons(current - account)
         }
     }
 
@@ -138,13 +201,20 @@ class SettingsManager(private val dataStore: DataStore<Preferences>) {
         private val DEFAULT_CURRENCY_KEY = stringPreferencesKey("default_currency")
         private val NOTIF_SOURCES = stringPreferencesKey("notification_sources")
         private val DISPLAY_MODE = stringPreferencesKey("display_mode")
+        private val COLOR_SOURCE = stringPreferencesKey("color_source")
+        private val BLACK_BACKGROUND = booleanPreferencesKey("black_background")
+        private val UNDO_BUFFER_SIZE = intPreferencesKey("undo_buffer_size")
         private val SORT_ORDER = stringPreferencesKey("sort_order")
         private val PAGE_LIMIT = intPreferencesKey("page_limit")
         private val FILTER_ROW_LIMIT = intPreferencesKey("filter_row_limit")
+        private val CATEGORY_ICONS = stringPreferencesKey("category_icons")
         private val PROCESSED_NOTIFICATION_IDS = stringPreferencesKey("processed_notification_ids")
 
         const val DEFAULT_FILTER_ROW_LIMIT = 5
         const val DEFAULT_DISPLAY_MODE = "journal"
+        const val DEFAULT_COLOR_SOURCE = "dynamic"
+        const val DEFAULT_BLACK_BACKGROUND = true
+        const val DEFAULT_UNDO_BUFFER_SIZE = JournalHistory.DEFAULT_LIMIT
         const val DEFAULT_ACCOUNT = "assets:bank:checking"
         const val DEFAULT_CURRENCY = "NOK"
     }

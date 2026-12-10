@@ -13,9 +13,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.rememberNavController
+import org.notifledger.app.model.ColorSource
+import org.notifledger.app.settings.SettingsManager
 import org.notifledger.app.ui.NotifLedgerNavGraph
 import org.notifledger.app.ui.NotifLedgerTheme
 
@@ -24,7 +28,19 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            NotifLedgerTheme {
+            val app = application as NotifLedgerApp
+            val colorSource by app.settings.colorSource.collectAsStateWithLifecycle(
+                initialValue = SettingsManager.DEFAULT_COLOR_SOURCE,
+            )
+
+            val blackBackground by app.settings.blackBackground.collectAsStateWithLifecycle(
+                initialValue = SettingsManager.DEFAULT_BLACK_BACKGROUND,
+            )
+
+            NotifLedgerTheme(
+                colorSource = ColorSource.fromValue(colorSource),
+                blackBackground = blackBackground,
+            ) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background,

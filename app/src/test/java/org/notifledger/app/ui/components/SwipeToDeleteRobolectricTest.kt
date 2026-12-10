@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.TouchInjectionScope
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -21,9 +22,10 @@ import org.junit.runner.RunWith
 import org.notifledger.app.ui.NotifLedgerTheme
 
 /**
- * The swipe gesture itself. A delete needs a rightward drag that starts in the
- * left third of the row and ends past half of it; a leftward drag is clamped
- * to zero and never deletes. The tag comes from the test, not the component.
+ * The swipe gesture itself, now the Material 3 dismiss box: a rightward drag
+ * past half the row deletes, a short rightward drag or a leftward drag does
+ * not, and a disabled swipe ignores the gesture. The tag comes from the test,
+ * not the component.
  */
 @RunWith(AndroidJUnit4::class)
 class SwipeToDeleteRobolectricTest {
@@ -43,19 +45,18 @@ class SwipeToDeleteRobolectricTest {
     }
 
     @Test
-    fun `dragging right below the delete threshold does not delete`() {
+    fun `a slow drag below the delete threshold does not delete`() {
         renderSwipe()
 
-        swipe { swipeRight(startX = width * 0.02f, endX = width * 0.4f) }
-
-        assertEquals(0, deletes)
-    }
-
-    @Test
-    fun `dragging right from outside the start zone does not delete`() {
-        renderSwipe()
-
-        swipe { swipeRight(startX = width * 0.7f, endX = width * 0.95f) }
+        // A flick may dismiss on velocity alone, so this drag pauses before the
+        // lift: the velocity tracker then reads zero and only the positional
+        // threshold can decide the outcome.
+        swipe {
+            down(Offset(width * 0.02f, centerY))
+            moveTo(Offset(width * 0.4f, centerY))
+            advanceEventTime(500)
+            up()
+        }
 
         assertEquals(0, deletes)
     }

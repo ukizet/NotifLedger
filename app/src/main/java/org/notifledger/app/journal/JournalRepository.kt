@@ -16,8 +16,14 @@ import java.time.LocalDateTime
  *
  * Serializes every read-modify-write cycle with a mutex and does the
  * ContentResolver work on Dispatchers.IO. [JournalWriter] stays pure.
+ *
+ * Every successful write is recorded in [history], which is what the undo and
+ * redo buttons step through; a restore is itself just another guarded write.
  */
-class JournalRepository(private val app: Application) {
+class JournalRepository(
+    private val app: Application,
+    private val history: JournalHistory = JournalHistory(),
+) {
 
     private val mutex = Mutex()
 
@@ -38,7 +44,13 @@ class JournalRepository(private val app: Application) {
     suspend fun appendRaw(path: String, tx: Transaction): Boolean = mutex.withLock {
         withContext(Dispatchers.IO) {
             val existing = readContent("Append", path) ?: return@withContext false
-            writeContent("Append", path, existing, JournalWriter.appendToContentRaw(existing, tx))
+            val content = JournalWriter.appendToContentRaw(existing, tx)
+            if (writeContent("Append", path, existing, content)) {
+                history.record(existing, content)
+                true
+            } else {
+                false
+            }
         }
     }
 
@@ -83,7 +95,28 @@ class JournalRepository(private val app: Application) {
         existing: String,
         result: JournalWriteResult,
     ): JournalWriteResult? =
-        if (writeContent(operation, path, existing, result.content)) result else null
+        if (writeContent(operation, path, existing, result.content)) {
+            history.record(existing, result.content)
+            result
+        } else {
+            null
+        }
+
+    /**
+     * Overwrites the journal with [content], but only while the file still holds
+     * [expected]: an undo must never clobber an edit made outside the app.
+     * Returns true only when the write happened.
+     */
+    suspend fun restore(path: String, expected: String, content: String): Boolean = mutex.withLock {
+        withContext(Dispatchers.IO) {
+            val existing = readContent("Restore", path) ?: return@withContext false
+            if (existing != expected) {
+                AppLogger.warn(TAG, "Restore skipped: journal changed outside the app")
+                return@withContext false
+            }
+            writeContent("Restore", path, existing, content)
+        }
+    }
 
     private fun writeContent(operation: String, path: String, existing: String, content: String): Boolean {
         val backupAttempted = existing.isNotBlank()

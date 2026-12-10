@@ -3,6 +3,7 @@ package org.notifledger.app.ui.components
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
@@ -52,6 +53,13 @@ class TransactionRowRobolectricTest {
     }
 
     @Test
+    fun `row shows the category icon`() {
+        renderRow(iconId = "coffee")
+
+        compose.onNodeWithTag(CATEGORY_ICON_TAG, useUnmergedTree = true).assertIsDisplayed()
+    }
+
+    @Test
     fun `click invokes onClick`() {
         var clicks = 0
         renderRow(onClick = { clicks++ })
@@ -88,6 +96,7 @@ class TransactionRowRobolectricTest {
     }
 
     private fun renderRow(
+        iconId: String? = null,
         selectionMode: Boolean = false,
         onClick: () -> Unit = {},
         onLongClick: () -> Unit = {},
@@ -97,6 +106,7 @@ class TransactionRowRobolectricTest {
             NotifLedgerTheme {
                 TransactionRow(
                     entry = entry,
+                    iconId = iconId,
                     onClick = onClick,
                     onDelete = onDelete,
                     selectionMode = selectionMode,

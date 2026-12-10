@@ -13,7 +13,6 @@ import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -25,16 +24,14 @@ import org.notifledger.app.model.SortOrder
 import org.notifledger.app.model.TransactionFilter
 import org.notifledger.app.settings.SettingsManager
 import org.notifledger.app.testing.InMemoryJournalProvider
-import org.notifledger.app.testing.readJournal
 import org.notifledger.app.testing.writeJournal
 import org.robolectric.Robolectric
 import java.io.File
-import java.time.LocalDate
 
 /**
  * [MainViewModel] against the real application: settings become the initial
- * state, filters round-trip through filesDir, simulate writes through the
- * content resolver, and paging stays inside the page range.
+ * state, filters round-trip through filesDir, and paging stays inside the page
+ * range.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
@@ -165,51 +162,6 @@ class MainViewModelRobolectricTest {
     }
 
     @Test
-    fun `simulateNotification appends the parsed entry and reports what was written`() {
-        runBlocking { app.settings.setJournalPath(JOURNAL_URI) }
-        // append reads before it writes, so the document has to exist already.
-        app.contentResolver.writeJournal(InMemoryJournalProvider.URI, "")
-        val viewModel = MainViewModel(app)
-
-        val message = runBlocking { viewModel.simulateNotification("Betalt", "Betalt 184,50 kr") }
-
-        val date = LocalDate.now().toString()
-        assertEquals("Written: $date Betalt — 184.50 NOK", message)
-        assertEquals("Simulated: Written: $date Betalt — 184.50 NOK", viewModel.uiMessage.value)
-
-        val journal = requireNotNull(app.contentResolver.readJournal(InMemoryJournalProvider.URI)) {
-            "simulateNotification did not write the journal"
-        }
-        assertTrue(journal.contains("$date Betalt"))
-        assertTrue(journal.contains("expenses:unknown"))
-        assertTrue(journal.contains("184.50 NOK"))
-        assertTrue(journal.contains("assets:bank:checking"))
-        assertTrue(journal.contains("-184.50 NOK"))
-    }
-
-    @Test
-    fun `simulateNotification without a journal path reports the missing path`() {
-        val viewModel = MainViewModel(app)
-
-        val message = runBlocking { viewModel.simulateNotification("Betalt", "Betalt 99 kr") }
-
-        assertEquals("No journal file set.", message)
-        assertEquals("No journal file set.", viewModel.uiMessage.value)
-    }
-
-    @Test
-    fun `simulateNotification with unparseable text reports no number and writes nothing`() {
-        runBlocking { app.settings.setJournalPath(JOURNAL_URI) }
-        app.contentResolver.writeJournal(InMemoryJournalProvider.URI, SEEDED_JOURNAL)
-        val viewModel = MainViewModel(app)
-
-        val message = runBlocking { viewModel.simulateNotification("Hei", "Ingen tall her") }
-
-        assertEquals("No number found in notification text.", message)
-        assertEquals(SEEDED_JOURNAL, app.contentResolver.readJournal(InMemoryJournalProvider.URI))
-    }
-
-    @Test
     fun `nextPage and previousPage stay inside the page range`() {
         runBlocking {
             app.settings.setPageLimit(2)
@@ -308,11 +260,5 @@ class MainViewModelRobolectricTest {
 
     private companion object {
         private val JOURNAL_URI = InMemoryJournalProvider.URI.toString()
-
-        private val SEEDED_JOURNAL = """
-            |2026-01-01 Kiwi
-            |    expenses:groceries              100.00 NOK
-            |    assets:bank:checking           -100.00 NOK
-        """.trimMargin()
     }
 }
