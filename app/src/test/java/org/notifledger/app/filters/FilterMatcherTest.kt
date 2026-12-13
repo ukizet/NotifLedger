@@ -52,6 +52,24 @@ class FilterMatcherTest {
     }
 
     @Test
+    fun `matches sub-accounts of the filtered account`() {
+        val entry = entryWithAccounts("expenses:groceries:snacks", "assets:bank:checking")
+
+        assertTrue(FilterMatcher.matches(entry, setOf("expenses:groceries"), emptySet()))
+        assertTrue(FilterMatcher.matches(entry, setOf("expenses"), emptySet()))
+        assertFalse(FilterMatcher.matches(entry, setOf("expenses:grocery"), emptySet()))
+        assertFalse(FilterMatcher.matches(entry, setOf("expenses:groceries:snacks:more"), emptySet()))
+    }
+
+    @Test
+    fun `exclude removes entries touching a sub-account`() {
+        val entry = entryWithAccounts("expenses:groceries:snacks")
+
+        assertFalse(FilterMatcher.matches(entry, emptySet(), setOf("expenses:groceries")))
+        assertTrue(FilterMatcher.matches(entry, emptySet(), setOf("expenses:transport")))
+    }
+
+    @Test
     fun `matches returns false when no posting account is included`() {
         val entry = entryWithAccounts("assets:bank:checking", "expenses:other")
         assertFalse(FilterMatcher.matches(entry, setOf("expenses:groceries"), emptySet()))

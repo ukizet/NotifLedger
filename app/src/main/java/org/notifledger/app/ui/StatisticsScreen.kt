@@ -1,5 +1,6 @@
 package org.notifledger.app.ui
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -17,20 +18,23 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.ExposedDropdownMenuAnchorType
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -41,23 +45,37 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import org.notifledger.app.R
 import org.notifledger.app.journal.JournalEntry
 import org.notifledger.app.stats.CategoryTotal
+import org.notifledger.app.stats.DateRange
+import org.notifledger.app.stats.PeriodPreset
 import org.notifledger.app.stats.PeriodTotal
 import org.notifledger.app.stats.Statistics
+import org.notifledger.app.stats.dateRange
+import org.notifledger.app.stats.monthRange
+import org.notifledger.app.stats.recentMonths
 import org.notifledger.app.ui.components.DonutChart
 import org.notifledger.app.ui.components.DonutSlice
 import org.notifledger.app.ui.components.NotifLedgerTopAppBar
 import org.notifledger.app.ui.components.SpendingBarChart
+import org.notifledger.app.ui.components.SpendingLineChart
+import org.notifledger.app.ui.components.monthLabel
+import org.notifledger.app.ui.util.toPickerDate
+import org.notifledger.app.ui.util.toPickerMillis
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StatisticsScreen(
     viewModel: StatisticsViewModel,
     onBack: () -> Unit,
+    onCategoryClick: (account: String, label: String) -> Unit,
 ) {
     val entries by viewModel.entries.collectAsState()
     val accountOptions by viewModel.accountOptions.collectAsState()
@@ -73,6 +91,7 @@ fun StatisticsScreen(
         StatisticsContent(
             entries = entries,
             accountOptions = accountOptions,
+            onCategoryClick = onCategoryClick,
             modifier = Modifier.fillMaxSize().padding(padding),
         )
     }
@@ -82,24 +101,43 @@ fun StatisticsScreen(
 private fun StatisticsContent(
     entries: List<JournalEntry>,
     accountOptions: List<String>,
+    onCategoryClick: (account: String, label: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var selectedAccounts by remember { mutableStateOf(emptySet<String>()) }
-    var daysInput by remember { mutableStateOf("7") }
-    var days by remember { mutableStateOf(7) }
+    var selected by remember { mutableStateOf<PeriodChoice>(PeriodChoice.Preset(PeriodPreset.LAST_30_DAYS)) }
+    var customRange by remember { mutableStateOf<DateRange?>(null) }
+    val today = LocalDate.now()
+    val range = customRange ?: selected.range(today)
 
     val accounts = selectedAccounts
-    val currency = remember(entries, accounts, days) {
-        Statistics.dominantCurrency(entries, accounts, days)
+    val currency = remember(entries, accounts, range) {
+        Statistics.dominantCurrency(entries, accounts, days = range.dayCount, today = range.end)
     }
-    val categories = remember(entries, accounts, days, currency) {
-        currency?.let { Statistics.spendingByCategory(entries, accounts, days, currency = it) }.orEmpty()
+    val categories = remember(entries, accounts, range, currency) {
+        currency?.let {
+            Statistics.spendingByCategory(
+                entries,
+                accounts,
+                days = range.dayCount,
+                today = range.end,
+                currency = it,
+            )
+        }.orEmpty()
     }
-    val periods = remember(entries, accounts, days, currency) {
-        currency?.let { Statistics.spendingByPeriod(entries, accounts, days, currency = it) }.orEmpty()
+    val periods = remember(entries, accounts, range, currency) {
+        currency?.let {
+            Statistics.spendingByPeriod(
+                entries,
+                accounts,
+                days = range.dayCount,
+                today = range.end,
+                currency = it,
+            )
+        }.orEmpty()
     }
-    val count = remember(entries, accounts, days) {
-        Statistics.transactionCount(entries, accounts, days)
+    val count = remember(entries, accounts, range) {
+        Statistics.transactionCount(entries, accounts, days = range.dayCount, today = range.end)
     }
 
     Column(modifier = modifier.padding(16.dp)) {
@@ -111,12 +149,15 @@ private fun StatisticsContent(
 
         Spacer(Modifier.height(12.dp))
 
-        DaysField(
-            value = daysInput,
-            onValueChange = { digits ->
-                daysInput = digits
-                digits.toIntOrNull()?.let { if (it >= 1) days = it }
+        PeriodField(
+            selected = selected,
+            customRange = customRange,
+            today = today,
+            onSelect = {
+                selected = it
+                customRange = null
             },
+            onCustomRange = { customRange = it },
         )
 
         Spacer(Modifier.height(12.dp))
@@ -126,6 +167,7 @@ private fun StatisticsContent(
             currency = currency,
             categories = categories,
             periods = periods,
+            onCategoryClick = onCategoryClick,
         )
     }
 }
@@ -136,6 +178,7 @@ private fun ColumnScope.StatisticsBody(
     currency: String?,
     categories: List<CategoryTotal>,
     periods: List<PeriodTotal>,
+    onCategoryClick: (account: String, label: String) -> Unit,
 ) {
     Text(
         text = pluralStringResource(
@@ -154,7 +197,12 @@ private fun ColumnScope.StatisticsBody(
         else -> {
             HintText(stringResource(R.string.stats_in_currency, currency))
             Spacer(Modifier.height(8.dp))
-            ChartsPager(categories = categories, periods = periods, currency = currency)
+            ChartsPager(
+                categories = categories,
+                periods = periods,
+                currency = currency,
+                onCategoryClick = onCategoryClick,
+            )
         }
     }
 }
@@ -173,8 +221,9 @@ private fun ColumnScope.ChartsPager(
     categories: List<CategoryTotal>,
     periods: List<PeriodTotal>,
     currency: String,
+    onCategoryClick: (account: String, label: String) -> Unit,
 ) {
-    val pagerState = rememberPagerState(pageCount = { 2 })
+    val pagerState = rememberPagerState(pageCount = { CHART_PAGES })
     HorizontalPager(
         state = pagerState,
         modifier = Modifier.fillMaxWidth().weight(1f),
@@ -185,13 +234,21 @@ private fun ColumnScope.ChartsPager(
                 .verticalScroll(rememberScrollState()),
         ) {
             when (page) {
-                0 -> DonutCard(categories = categories, currency = currency)
+                0 -> DonutCard(
+                    categories = categories,
+                    currency = currency,
+                    onCategoryClick = onCategoryClick,
+                )
                 1 -> BarsCard(periods = periods)
+                else -> LineCard(periods = periods, currency = currency)
             }
         }
     }
-    PagerDots(selectedPage = pagerState.currentPage, pageCount = 2)
+    PagerDots(selectedPage = pagerState.currentPage, pageCount = CHART_PAGES)
 }
+
+/** The donut, the bars and the interactive line: one page each. */
+private const val CHART_PAGES = 3
 
 @Composable
 private fun PagerDots(
@@ -219,27 +276,140 @@ private fun PagerDots(
     }
 }
 
+/** The window the picker offers: quick presets, then the last twelve months. */
+private sealed interface PeriodChoice {
+    data class Preset(val preset: PeriodPreset) : PeriodChoice
+    data class Month(val month: YearMonth) : PeriodChoice
+}
+
+private fun PeriodChoice.range(today: LocalDate): DateRange = when (this) {
+    is PeriodChoice.Preset -> preset.dateRange(today)
+    is PeriodChoice.Month -> monthRange(month)
+}
+
 @Composable
-private fun DaysField(
-    value: String,
-    onValueChange: (String) -> Unit,
+private fun PeriodChoice.label(): String = when (this) {
+    is PeriodChoice.Preset -> stringResource(presetLabel(preset))
+    is PeriodChoice.Month -> monthLabel(month)
+}
+
+@StringRes
+private fun presetLabel(preset: PeriodPreset): Int = when (preset) {
+    PeriodPreset.LAST_7_DAYS -> R.string.stats_period_last_7_days
+    PeriodPreset.LAST_30_DAYS -> R.string.stats_period_last_30_days
+    PeriodPreset.THIS_YEAR -> R.string.stats_period_this_year
+    PeriodPreset.LAST_YEAR -> R.string.stats_period_last_year
+}
+
+private fun periodChoices(today: LocalDate): List<PeriodChoice> =
+    PeriodPreset.entries.map { PeriodChoice.Preset(it) } +
+        recentMonths(today, MONTH_CHOICES).map { PeriodChoice.Month(it) }
+
+private const val MONTH_CHOICES = 12
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PeriodField(
+    selected: PeriodChoice,
+    customRange: DateRange?,
+    today: LocalDate,
+    onSelect: (PeriodChoice) -> Unit,
+    onCustomRange: (DateRange) -> Unit,
 ) {
-    OutlinedTextField(
-        value = value,
-        onValueChange = { text ->
-            onValueChange(text.filter(Char::isDigit).take(5))
-        },
-        label = { Text(stringResource(R.string.stats_days)) },
-        singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-        modifier = Modifier.fillMaxWidth(),
+    var expanded by remember { mutableStateOf(false) }
+    var showRangePicker by remember { mutableStateOf(false) }
+    val choices = remember(today) { periodChoices(today) }
+    val dateFormatter = remember { DateTimeFormatter.ofLocalizedDate(FormatStyle.SHORT).withLocale(Locale.getDefault()) }
+    val value = customRange?.let { "${it.start.format(dateFormatter)} – ${it.end.format(dateFormatter)}" }
+        ?: selected.label()
+
+    ExposedDropdownMenuBox(
+        expanded = expanded,
+        onExpandedChange = { expanded = it },
+    ) {
+        OutlinedTextField(
+            value = value,
+            onValueChange = {},
+            readOnly = true,
+            label = { Text(stringResource(R.string.stats_period)) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+        )
+        ExposedDropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+        ) {
+            choices.forEach { choice ->
+                DropdownMenuItem(
+                    text = { Text(choice.label()) },
+                    onClick = {
+                        expanded = false
+                        onSelect(choice)
+                    },
+                )
+            }
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.stats_period_custom)) },
+                onClick = {
+                    expanded = false
+                    showRangePicker = true
+                },
+            )
+        }
+    }
+
+    if (showRangePicker) {
+        CustomRangeDialog(
+            range = customRange ?: selected.range(today),
+            onConfirm = onCustomRange,
+            onDismiss = { showRangePicker = false },
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun CustomRangeDialog(
+    range: DateRange,
+    onConfirm: (DateRange) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val pickerState = rememberDateRangePickerState(
+        initialSelectedStartDateMillis = range.start.toPickerMillis(),
+        initialSelectedEndDateMillis = range.end.toPickerMillis(),
     )
+
+    DatePickerDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    pickerState.selectedStartDateMillis?.let { start ->
+                        val end = pickerState.selectedEndDateMillis ?: start
+                        onConfirm(DateRange(minOf(start, end).toPickerDate(), maxOf(start, end).toPickerDate()))
+                    }
+                    onDismiss()
+                },
+            ) {
+                Text(stringResource(R.string.save))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.cancel))
+            }
+        },
+    ) {
+        DateRangePicker(state = pickerState, showModeToggle = false)
+    }
 }
 
 @Composable
 private fun DonutCard(
     categories: List<CategoryTotal>,
     currency: String,
+    onCategoryClick: (account: String, label: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Card(
@@ -253,11 +423,19 @@ private fun DonutCard(
             Spacer(Modifier.height(12.dp))
             DonutChart(
                 slices = categories.map {
-                    DonutSlice(it.label, it.total, "${it.total.toPlainString()} $currency")
+                    DonutSlice(
+                        label = it.label,
+                        value = it.total,
+                        amountText = "${it.total.toPlainString()} $currency",
+                        account = Statistics.categoryAccount(it.label),
+                    )
                 },
                 centerValue = categories.sumOf { it.total }.toPlainString(),
                 centerLabel = currency,
                 currency = currency,
+                onSliceClick = { slice ->
+                    slice.account?.let { account -> onCategoryClick(account, slice.label) }
+                },
             )
         }
     }
@@ -278,6 +456,26 @@ private fun BarsCard(
             )
             Spacer(Modifier.height(12.dp))
             SpendingBarChart(periods = periods)
+        }
+    }
+}
+
+@Composable
+private fun LineCard(
+    periods: List<PeriodTotal>,
+    currency: String,
+    modifier: Modifier = Modifier,
+) {
+    Card(
+        modifier = modifier,
+    ) {
+        Column(Modifier.fillMaxWidth().padding(16.dp)) {
+            Text(
+                text = stringResource(R.string.stats_spending_trend),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Spacer(Modifier.height(12.dp))
+            SpendingLineChart(periods = periods, currency = currency)
         }
     }
 }

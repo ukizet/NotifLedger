@@ -118,6 +118,10 @@ object Statistics {
     private fun category(account: String): String =
         account.removePrefix("expenses:").substringBefore(":")
 
+    /** The account a category label groups: the inverse of [category]. */
+    fun categoryAccount(label: String): String =
+        if (label == "expenses") label else "expenses:$label"
+
     private fun periodBuckets(days: Int, today: LocalDate): MutableMap<String, BigDecimal> {
         val cutoff = today.minusDays(days - 1L)
         val labels = when {

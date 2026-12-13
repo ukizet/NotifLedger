@@ -6,6 +6,7 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.unit.IntOffset
 import androidx.navigation.NavHostController
@@ -106,6 +107,15 @@ private fun CategoryIconsDestination(navController: NavHostController) {
 
 @Composable
 private fun StatisticsDestination(navController: NavHostController) {
-    val viewModel: StatisticsViewModel = viewModel()
-    StatisticsScreen(viewModel = viewModel, onBack = { navController.popBackStack() })
+    val mainEntry = remember(navController) { navController.getBackStackEntry(Screen.Main.route) }
+    val statisticsViewModel: StatisticsViewModel = viewModel()
+    val mainViewModel: MainViewModel = viewModel(mainEntry)
+    StatisticsScreen(
+        viewModel = statisticsViewModel,
+        onBack = { navController.popBackStack() },
+        onCategoryClick = { account, label ->
+            mainViewModel.showCategoryFilter(account, label)
+            navController.popBackStack()
+        },
+    )
 }

@@ -137,6 +137,34 @@ class MainViewModelRobolectricTest {
     }
 
     @Test
+    fun `showCategoryFilter reuses a chip and replaces the oldest one when the row is full`() {
+        runBlocking { app.settings.setFilterRowLimit(2) }
+        val groceries = filter("expenses:groceries")
+        val travel = TransactionFilter(label = "Travel", account = "expenses:travel", mode = FilterMode.EXCLUDE)
+        seedFilters(groceries, travel)
+        val viewModel = MainViewModel(app)
+
+        runBlocking { withTimeout(5_000) { viewModel.filterLimit.first { it == 2 } } }
+        awaitFiltersLoaded(viewModel, 2)
+
+        viewModel.showCategoryFilter("expenses:travel", "travel")
+        val reused = listOf(groceries, travel.copy(mode = FilterMode.INCLUDE))
+        runBlocking {
+            assertEquals(reused, withTimeout(5_000) { viewModel.filters.first { it == reused } })
+        }
+
+        viewModel.showCategoryFilter("expenses:health", "health")
+        val expected = listOf(
+            travel.copy(mode = FilterMode.INCLUDE),
+            TransactionFilter(label = "health", account = "expenses:health"),
+        )
+        runBlocking {
+            assertEquals(expected, withTimeout(5_000) { viewModel.filters.first { it == expected } })
+        }
+        assertEquals(expected, awaitSavedFilters(2))
+    }
+
+    @Test
     fun `rename cycle and delete republish the filters`() {
         val groceries = filter("expenses:groceries")
         val travel = filter("expenses:travel")

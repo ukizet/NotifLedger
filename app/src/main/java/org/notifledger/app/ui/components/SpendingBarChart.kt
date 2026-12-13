@@ -16,10 +16,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import org.notifledger.app.stats.PeriodTotal
 import java.math.BigDecimal
-import java.time.LocalDate
-import java.time.YearMonth
-import java.time.format.TextStyle
-import java.util.Locale
 import kotlin.math.ceil
 
 @Composable
@@ -59,7 +55,7 @@ fun SpendingBarChart(periods: List<PeriodTotal>, modifier: Modifier = Modifier) 
             val step = ceil(periods.size / 6.0).toInt().coerceAtLeast(1)
             periods.forEachIndexed { index, period ->
                 Text(
-                    text = if (index % step == 0) formatLabel(period.label) else "",
+                    text = if (index % step == 0) shortPeriodLabel(period.label) else "",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -69,15 +65,4 @@ fun SpendingBarChart(periods: List<PeriodTotal>, modifier: Modifier = Modifier) 
             }
         }
     }
-}
-
-private fun formatLabel(label: String): String = when {
-    label.length == 10 -> runCatching {
-        val date = LocalDate.parse(label)
-        "${date.dayOfMonth}.${date.monthValue}."
-    }.getOrElse { label }
-    label.length == 7 -> runCatching {
-        YearMonth.parse(label).month.getDisplayName(TextStyle.SHORT, Locale.getDefault())
-    }.getOrElse { label }
-    else -> label
 }

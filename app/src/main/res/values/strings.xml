@@ -152,9 +152,16 @@
     <!-- Statistics -->
     <string name="statistics">Statistics</string>
     <string name="stats_all_accounts">All accounts</string>
-    <string name="stats_days">Days</string>
+    <string name="stats_period">Period</string>
+    <string name="stats_period_last_7_days">Last 7 days</string>
+    <string name="stats_period_last_30_days">Last 30 days</string>
+    <string name="stats_period_this_year">This year</string>
+    <string name="stats_period_last_year">Last year</string>
+    <string name="stats_period_custom">Custom range…</string>
     <string name="stats_spending_by_category">Spending by category</string>
     <string name="stats_spending_over_time">Spending over time</string>
+    <string name="stats_spending_trend">Spending trend</string>
+    <string name="stats_chart_hint">Hold the chart to inspect a period</string>
     <string name="stats_in_currency">in %1$s</string>
     <string name="stats_no_expenses">No expenses in this period.</string>
     <string name="stats_other">Other</string>

@@ -297,6 +297,36 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         persistFilters(current + TransactionFilter(label = trimmed, account = trimmed))
     }
 
+    /**
+     * Shows one statistics category on the list: an existing chip for that
+     * account is switched on, otherwise a new chip takes the place of the
+     * oldest one when the row is full.
+     */
+    fun showCategoryFilter(account: String, label: String) {
+        val trimmed = account.trim()
+        if (trimmed.isBlank()) return
+        val current = _filters.value
+        val existing = current.indexOfFirst { it.account == trimmed }
+        if (existing >= 0) {
+            persistFilters(
+                current.mapIndexed { index, filter ->
+                    if (index == existing) filter.copy(mode = FilterMode.INCLUDE) else filter
+                },
+            )
+            return
+        }
+        val added = TransactionFilter(
+            label = label.trim().ifBlank { trimmed },
+            account = trimmed,
+        )
+        val withRoom = if (current.size < _filterLimit.value) {
+            current + added
+        } else {
+            current.drop(1) + added
+        }
+        persistFilters(withRoom)
+    }
+
     fun renameFilter(index: Int, label: String) {
         val trimmed = label.trim()
         if (trimmed.isBlank()) return

@@ -330,8 +330,10 @@ flowchart LR
 ```
 
 Routes are defined in `Screen.kt`; each destination gets its own ViewModel
-via `viewModel()` in `NotifLedgerNavGraph.kt`. Journal entries are shared
-through `JournalSession`, owned by `NotifLedgerApp`.
+via `viewModel()` in `NotifLedgerNavGraph.kt` — Statistics also borrows Main's
+ViewModel through the `main` back stack entry, so a tapped category arrives on
+the list as a filter chip. Journal entries are shared through `JournalSession`,
+owned by `NotifLedgerApp`.
 
 The Main screen is split by concern across four files: `MainScreen.kt`
 (scaffold, onboarding, snackbar effect, journal picker), `MainTransactionSection.kt`

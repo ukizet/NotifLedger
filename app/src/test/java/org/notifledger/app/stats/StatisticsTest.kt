@@ -275,4 +275,17 @@ class StatisticsTest {
         assertEquals(BigDecimal.ZERO, result.first().total)
         assertEquals(BigDecimal("10.00"), result.last().total)
     }
+
+    @Test
+    fun `categoryAccount is the account a grouped category label came from`() {
+        val entries = listOf(entry("2026-10-01", posting("expenses:groceries:snacks", "10.00")))
+
+        val label = Statistics.spendingByCategory(entries, emptySet(), days = 30, today = today, currency = "NOK")
+            .single()
+            .label
+
+        assertEquals("groceries", label)
+        assertEquals("expenses:groceries", Statistics.categoryAccount(label))
+        assertEquals("expenses", Statistics.categoryAccount("expenses"))
+    }
 }

@@ -19,9 +19,9 @@ import androidx.compose.ui.res.stringResource
 import com.composables.icons.lucide.Calendar
 import com.composables.icons.lucide.Lucide
 import org.notifledger.app.R
-import java.time.Instant
+import org.notifledger.app.ui.util.toPickerDate
+import org.notifledger.app.ui.util.toPickerMillis
 import java.time.LocalDate
-import java.time.ZoneOffset
 
 /**
  * Date text field (YYYY-MM-DD) with a calendar button that opens a date picker.
@@ -73,9 +73,7 @@ private fun DatePickerModal(
     onDismiss: () -> Unit,
 ) {
     val initialMillis = remember(value) {
-        runCatching {
-            LocalDate.parse(value).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
-        }.getOrNull()
+        runCatching { LocalDate.parse(value).toPickerMillis() }.getOrNull()
     }
     val pickerState = rememberDatePickerState(initialSelectedDateMillis = initialMillis)
 
@@ -84,7 +82,7 @@ private fun DatePickerModal(
         confirmButton = {
             TextButton(
                 onClick = {
-                    pickerState.selectedDateMillis?.let { onValueChange(epochMillisToDate(it)) }
+                    pickerState.selectedDateMillis?.let { onValueChange(it.toPickerDate().toString()) }
                     onDismiss()
                 },
             ) {
@@ -100,6 +98,3 @@ private fun DatePickerModal(
         DatePicker(state = pickerState)
     }
 }
-
-private fun epochMillisToDate(millis: Long): String =
-    Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate().toString()

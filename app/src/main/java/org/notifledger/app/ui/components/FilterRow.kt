@@ -67,18 +67,17 @@ fun FilterRow(
     var renameIndex by remember { mutableStateOf(-1) }
     var changeIndex by remember { mutableStateOf(-1) }
 
-    Row(
+    Column(
         modifier = modifier
             .fillMaxWidth()
             .padding(horizontal = 12.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         if (filters.size < maxFilters) {
             AddFilterButton(
                 isFirst = filters.isEmpty(),
                 onClick = { showAddDialog = true },
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.fillMaxWidth(),
             )
         }
         filters.forEachIndexed { index, filter ->
@@ -89,7 +88,7 @@ fun FilterRow(
                 onRename = { renameIndex = index },
                 onChangeCategory = { changeIndex = index },
                 onDelete = { onDelete(index) },
-                modifier = Modifier.weight(1f),
+                modifier = Modifier.fillMaxWidth(),
             )
         }
     }

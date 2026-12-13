@@ -47,7 +47,7 @@ class MainActivityNavigationTest {
     fun bottomBarReachesStatisticsAndBackReturnsToMain() {
         ActivityScenario.launch(MainActivity::class.java).use {
             compose.onNodeWithText("Stats").performClick()
-            compose.onNodeWithText("Days").assertIsDisplayed()
+            compose.onNodeWithText("Period").assertIsDisplayed()
 
             compose.onNodeWithContentDescription("Back").performClick()
             compose.onNodeWithContentDescription("Quick add").assertIsDisplayed()
