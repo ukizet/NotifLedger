@@ -96,7 +96,7 @@ class MainViewModelRobolectricTest {
         runBlocking {
             assertEquals(expected, withTimeout(5_000) { viewModel.filters.first { it.size == 3 } })
         }
-        assertEquals(expected, awaitSavedFilters(3))
+        assertEquals(expected, awaitSavedFilters(expected))
     }
 
     @Test
@@ -114,7 +114,7 @@ class MainViewModelRobolectricTest {
         runBlocking {
             assertEquals(expected, withTimeout(5_000) { viewModel.filters.first { it.size == 2 } })
         }
-        assertEquals(expected, awaitSavedFilters(2))
+        assertEquals(expected, awaitSavedFilters(expected))
     }
 
     @Test
@@ -133,7 +133,7 @@ class MainViewModelRobolectricTest {
         runBlocking {
             assertEquals(expected, withTimeout(5_000) { viewModel.filters.first { it.size == 2 } })
         }
-        assertEquals(expected, awaitSavedFilters(2))
+        assertEquals(expected, awaitSavedFilters(expected))
     }
 
     @Test
@@ -161,7 +161,7 @@ class MainViewModelRobolectricTest {
         runBlocking {
             assertEquals(expected, withTimeout(5_000) { viewModel.filters.first { it == expected } })
         }
-        assertEquals(expected, awaitSavedFilters(2))
+        assertEquals(expected, awaitSavedFilters(expected))
     }
 
     @Test
@@ -248,12 +248,13 @@ class MainViewModelRobolectricTest {
 
     /**
      * persistFilters saves on Dispatchers.IO, so the published flow can be
-     * ahead of the file FilterIO later loads.
+     * ahead of the file FilterIO later loads. Match the exact content: the
+     * previous save can have the same number of filters.
      */
-    private fun awaitSavedFilters(count: Int): List<TransactionFilter> = runBlocking {
+    private fun awaitSavedFilters(expected: List<TransactionFilter>): List<TransactionFilter> = runBlocking {
         withTimeout(5_000) {
             var saved = FilterIO.loadFilters(filtersDir())
-            while (saved.size != count) {
+            while (saved != expected) {
                 delay(10)
                 saved = FilterIO.loadFilters(filtersDir())
             }
