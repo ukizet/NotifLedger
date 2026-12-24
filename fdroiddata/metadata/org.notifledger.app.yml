@@ -1,0 +1,28 @@
+# Initial F-Droid submission recipe. Copy this to the fdroiddata repository's
+# metadata/ directory; F-Droid maintainers manage it there from then on.
+Categories:
+  - Finance Manager
+  - Notification
+License: GPL-3.0-only
+AuthorName: ukizet
+AuthorEmail: ukikatuki@gmail.com
+SourceCode: https://github.com/ukizet/NotifLedger
+IssueTracker: https://github.com/ukizet/NotifLedger/issues
+Changelog: https://github.com/ukizet/NotifLedger/releases
+AutoName: NotifLedger
+
+RepoType: git
+Repo: https://github.com/ukizet/NotifLedger.git
+
+Builds:
+  - versionName: '0.3.0'
+    versionCode: 3
+    commit: 1d48d0994850bbf3654945ed6b5e51cb1f39a477
+    subdir: app
+    gradle:
+      - yes
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags ^v[0-9.]+$
+CurrentVersion: '0.3.0'
+CurrentVersionCode: 3
