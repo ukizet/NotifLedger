@@ -22,6 +22,20 @@ typed in twice.
 
 [Architecture](docs/architecture.md) · [Design rules](AGENTS.md) · [Releases](https://github.com/ukizet/NotifLedger/releases)
 
+<table>
+  <tr>
+    <td><img src="./screenshots/Journal.jpg" width="200" alt="1"></td>
+    <td><img src="./screenshots/Categorization.jpg" width="200" alt="2"></td>
+    <td><img src="./screenshots/Raw.jpg" width="200" alt="3"></td>
+    <td><img src="./screenshots/Donut.jpg" width="200" alt="4"></td>
+    <td><img src="./screenshots/DonutSelected.jpg" width="200" alt="5"></td>
+    <td><img src="./screenshots/Columns.jpg" width="200" alt="6"></td>
+    <td><img src="./screenshots/Graph.jpg" width="200" alt="7"></td>
+    <td><img src="./screenshots/Icons.jpg" width="200" alt="8"></td>
+    <td><img src="./screenshots/Settings.jpg" width="200" alt="9"></td>
+  </tr>
+</table>
+
 </div>
 
 ## Why NotifLedger
