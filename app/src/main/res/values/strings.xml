@@ -132,8 +132,9 @@
     <string name="category_icons">Category icons</string>
     <string name="category_icons_empty">No categories yet. Tap Add icon to category.</string>
     <string name="add_icon_to_category">Add icon to category</string>
-    <string name="search_categories">Search categories…</string>
+    <string name="search_or_enter_category">Search or enter a category…</string>
     <string name="no_matching_categories">No matching categories.</string>
+    <string name="add">Add</string>
     <string name="choose_icon">Choose an icon</string>
     <string name="icon_search">Search icons…</string>
     <string name="icon_default">Default</string>

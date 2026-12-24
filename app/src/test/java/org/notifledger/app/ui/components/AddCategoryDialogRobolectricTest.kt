@@ -50,6 +50,17 @@ class AddCategoryDialogRobolectricTest {
         compose.onNodeWithText("No matching categories.").assertIsDisplayed()
     }
 
+    @Test
+    fun `a category that is not listed can be typed and added`() {
+        var picked: String? = null
+
+        renderDialog(listOf("expenses:banking:savings"), onPick = { picked = it })
+        compose.onNode(hasSetTextAction()).performTextInput("expenses:banking")
+        compose.onNodeWithText("Add").performClick()
+
+        assertEquals("expenses:banking", picked)
+    }
+
     private fun renderDialog(categories: List<String>, onPick: (String) -> Unit = {}) {
         compose.setContent {
             NotifLedgerTheme {

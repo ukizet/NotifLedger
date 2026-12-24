@@ -28,7 +28,7 @@ import org.notifledger.app.R
 
 private val listHeight = 320.dp
 
-/** Searches the categories that are not tracked yet and picks one to add. */
+/** Picks a known category or adds a new account the user types. */
 @Composable
 fun AddCategoryDialog(
     categories: List<String>,
@@ -37,6 +37,7 @@ fun AddCategoryDialog(
 ) {
     var query by remember { mutableStateOf("") }
     val matches = remember(query, categories) { filterCategories(categories, query) }
+    val typedCategory = query.trim()
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -48,14 +49,21 @@ fun AddCategoryDialog(
                     onValueChange = { query = it },
                     singleLine = true,
                     leadingIcon = { Icon(Lucide.Search, contentDescription = null) },
-                    placeholder = { Text(stringResource(R.string.search_categories)) },
+                    placeholder = { Text(stringResource(R.string.search_or_enter_category)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Spacer(Modifier.height(8.dp))
                 CategoryMatches(matches = matches, onPick = onPick)
             }
         },
-        confirmButton = {},
+        confirmButton = {
+            TextButton(
+                onClick = { onPick(typedCategory) },
+                enabled = typedCategory.isNotEmpty(),
+            ) {
+                Text(stringResource(R.string.add))
+            }
+        },
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         },

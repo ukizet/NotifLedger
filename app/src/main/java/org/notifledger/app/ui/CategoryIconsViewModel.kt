@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -50,9 +51,15 @@ class CategoryIconsViewModel(application: Application) : AndroidViewModel(applic
         }
     }
 
-    /** Adds a category to the pane, with no icon yet. */
+    /** Adds a category to the pane, with no icon yet. Never overwrites a tracked icon. */
     fun addCategory(account: String) {
-        app.writeScope.launch { app.settings.setCategoryIcon(account, null) }
+        val trimmed = account.trim()
+        if (trimmed.isBlank()) return
+        app.writeScope.launch {
+            if (trimmed !in app.settings.categoryIcons.first()) {
+                app.settings.setCategoryIcon(trimmed, null)
+            }
+        }
     }
 
     /** Drops a category from the pane, along with its icon. */

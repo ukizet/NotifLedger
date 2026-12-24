@@ -351,7 +351,9 @@ same setting.
 The bottom bar holds Rules / Journal / Stats / Icons / Settings; Logs and the
 Test (simulate) dialog are entries inside Settings. The Category icons pane
 starts empty: "Add icon to category" searches the journal's accounts plus the
-rule accounts and appends the chosen one to the list, tapping a listed category
+rule accounts, and also accepts a typed account that has no postings of its own
+(for example a parent like `expenses:banking` when only `expenses:banking:savings`
+is used); the chosen account is appended to the list, tapping a listed category
 picks its icon, and a trailing X removes it. A category added without an icon
 is stored with a blank icon. `CategoryIcons.iconFor` resolves a transaction's
 first posting to its own icon or the nearest ancestor account's
