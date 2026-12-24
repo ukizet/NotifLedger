@@ -243,6 +243,10 @@ into both the JVM and instrumented source sets. There is deliberately no mocking
 - [AGENTS.md](AGENTS.md) — build commands, design invariants, coding standards and the non-goals
   above, written for whoever (or whatever) works on the code next.
 
+## P.S.
+
+The app was written mostly with the help of LLM's.
+
 ## License
 
 [GPL-3.0](LICENSE.txt). Use it, fork it, ship it — just keep the source open, so the next person
