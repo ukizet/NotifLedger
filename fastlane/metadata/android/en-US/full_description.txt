@@ -1,0 +1,41 @@
+NotifLedger turns the payment notifications already on your phone into a plain-text hledger journal. No account, no server, no subscription, and nothing typed in twice.
+
+Your bank already told you what you spent. NotifLedger watches notifications from the apps you choose, extracts the amount, categorises the payment, and appends an entry to a journal file you pick. The journal is the only source of truth: plain text, append-only, diffable, and easy to back up or sync with whatever you already use. There is no database, no cache and no shadow copy of your finances.
+
+The app declares no INTERNET permission, so it cannot send your data anywhere, even by accident.
+
+CAPTURE
+- Reads notifications only from a user-selected allowlist of packages. An empty allowlist captures nothing.
+- Detects duplicates by notification ID, so a payment is never posted twice.
+- Scans the notifications still in the shade when the listener connects, catching up on anything posted while the app was not running.
+- Stores only what parsing needs: title, text, package and timestamp. The raw notification is never logged or persisted.
+
+PARSING
+- One generic heuristic finds the amount next to a currency symbol or code, skips card masks and dates, and falls back to the first parseable number in the body, then the title.
+- Handles both decimal conventions (184,50 and 184.50) and grouped amounts (1.234,56 and 1 234,56).
+- The notification title becomes the payee. If no number is found, the entry is still written with the title as payee.
+- No per-bank configuration is required.
+
+CATEGORISATION
+- An ordered YAML list of regex rules maps payees to accounts; the first match wins.
+- Unmatched payments go to expenses:unknown, so nothing is lost.
+- Rules are edited in the app and loaded when the process starts.
+
+THE JOURNAL
+- Choose any content:// document through Android's file picker, for example a file in a Syncthing, Git or cloud-sync folder.
+- Entries are hledger text, formatted by a pure formatter and written straight through.
+- Before every overwrite the previous version is backed up inside the app; the newest 10 backups are kept and excluded from cloud backup and device transfer.
+- The raw journal screen is read-only. Edits happen through the transaction list instead.
+
+REVIEWING AND EDITING
+- Journal view shows one card per transaction with all postings; table view shows one row per transaction and can be sorted by tapping a column.
+- Filter chips, paging, swipe to delete, tap to edit, and bulk edits for payee, account, currency and date.
+- Quick add for payments the notification missed, including split postings and a balance check.
+- Undo and redo for journal edits.
+- Category icons assign a Lucide icon to any account.
+
+INSIGHTS AND DIAGNOSTICS
+- Spending by category and over time, with account and period filters and interactive charts.
+- An in-app activity log and a Test tab that runs the real parser on a pasted notification before you trust it with money.
+
+NotifLedger requires notification access, which you grant in Android's system settings. The app has no account, no cloud service, no advertising and no tracking.

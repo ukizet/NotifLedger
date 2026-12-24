@@ -1,0 +1,7 @@
+First release on F-Droid.
+
+- Interactive statistics with account and period filters, and live charts
+- Undo and redo for journal edits
+- Category icons for accounts
+- Sortable table view and page size control
+- Material 3 theme and UI refresh
