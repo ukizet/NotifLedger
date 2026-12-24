@@ -4,6 +4,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.testTag
@@ -77,6 +81,38 @@ class SwipeToDeleteRobolectricTest {
         swipe { swipeRight(startX = width * 0.02f, endX = width * 0.9f) }
 
         assertEquals(0, deletes)
+    }
+
+    @Test
+    fun `a row restored by undo is not deleted again`() {
+        var present by mutableStateOf(true)
+        compose.setContent {
+            NotifLedgerTheme {
+                val stateHolder = rememberSaveableStateHolder()
+                if (present) {
+                    stateHolder.SaveableStateProvider(SWIPE_TAG) {
+                        SwipeToDelete(
+                            onDelete = { deletes++ },
+                            modifier = Modifier.fillMaxWidth().testTag(SWIPE_TAG),
+                        ) {
+                            Box(Modifier.fillMaxWidth().height(60.dp)) {
+                                Text("Swipe me")
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        swipe { swipeRight(startX = width * 0.02f, endX = width * 0.9f) }
+        assertEquals(1, deletes)
+
+        compose.runOnIdle { present = false }
+        compose.waitForIdle()
+        compose.runOnIdle { present = true }
+        compose.waitForIdle()
+
+        assertEquals(1, deletes)
     }
 
     private fun renderSwipe(enabled: Boolean = true) {
