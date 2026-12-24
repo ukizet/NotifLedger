@@ -1,5 +1,3 @@
-# Initial F-Droid submission recipe. Copy this to the fdroiddata repository's
-# metadata/ directory; F-Droid maintainers manage it there from then on.
 Categories:
   - Finance Manager
   - Notification
