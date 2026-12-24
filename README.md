@@ -20,7 +20,19 @@ typed in twice.
 <a href="https://github.com/ukizet/NotifLedger/releases/latest"><img src="https://img.shields.io/badge/Download-APK-34d399?style=for-the-badge&labelColor=0c0e12&logo=android&logoColor=white" alt="Download the Android APK" height="40"></a>
 <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22org.notifledger.app%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fukizet%2FNotifLedger%22%2C%22author%22%3A%22ukizet%22%2C%22name%22%3A%22NotifLedger%22%7D"><img src="assets/readme/badge_obtainium.png" alt="Add to Obtainium" height="48"></a>
 
-[Architecture](docs/architecture.md) · [Design rules](AGENTS.md) · [Releases](https://github.com/ukizet/NotifLedger/releases)
+<table>
+  <tr>
+    <td><img src="./screenshots/Journal.jpg" width="200" alt="1"></td>
+    <td><img src="./screenshots/Categorization.jpg" width="200" alt="2"></td>
+    <td><img src="./screenshots/Raw.jpg" width="200" alt="3"></td>
+    <td><img src="./screenshots/Donut.jpg" width="200" alt="4"></td>
+    <td><img src="./screenshots/DonutSelected.jpg" width="200" alt="5"></td>
+    <td><img src="./screenshots/Columns.jpg" width="200" alt="6"></td>
+    <td><img src="./screenshots/Graph.jpg" width="200" alt="7"></td>
+    <td><img src="./screenshots/Icons.jpg" width="200" alt="8"></td>
+    <td><img src="./screenshots/Settings.jpg" width="200" alt="9"></td>
+  </tr>
+</table>
 
 </div>
 
@@ -230,6 +242,10 @@ into both the JVM and instrumented source sets. There is deliberately no mocking
 - [docs/architecture.md](docs/architecture.md) — diagrams of the capture, write and UI flows.
 - [AGENTS.md](AGENTS.md) — build commands, design invariants, coding standards and the non-goals
   above, written for whoever (or whatever) works on the code next.
+
+## P.S.
+
+The app was written mostly with the help of LLM's.
 
 ## License
 
