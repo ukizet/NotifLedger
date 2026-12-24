@@ -1,0 +1,456 @@
+; NotifLedger demo journal -- fictional data for screenshots.
+; Dates run from September to December 2026. All amounts are in USD.
+
+2026-09-01 Opening balance
+    assets:bank:checking               8500.00 USD
+    equity:opening-balances            -8500.00 USD
+
+2026-09-01 Parkview Apartments  ; September rent
+    expenses:housing:rent              2450.00 USD
+    assets:bank:checking               -2450.00 USD
+
+2026-09-01 MTA OMNY
+    expenses:transport:public          132.00 USD
+    assets:bank:checking               -132.00 USD
+
+2026-09-02 Planet Fitness
+    expenses:health:fitness            24.99 USD
+    assets:bank:checking               -24.99 USD
+
+2026-09-03 Trader Joe's
+    expenses:food:groceries            84.20 USD
+    assets:bank:checking               -84.20 USD
+
+2026-09-05 Verizon Fios
+    expenses:utilities:internet        84.99 USD
+    assets:bank:checking               -84.99 USD
+
+2026-09-06 Whole Foods Market
+    expenses:food:groceries            112.65 USD
+    assets:bank:checking               -112.65 USD
+
+2026-09-07 Starbucks
+    expenses:food:cafe                 6.75 USD
+    assets:bank:checking               -6.75 USD
+
+2026-09-08 Netflix
+    expenses:subscriptions:streaming   15.49 USD
+    assets:bank:checking               -15.49 USD
+
+2026-09-09 Target
+    expenses:shopping:home             58.30 USD
+    assets:bank:checking               -58.30 USD
+
+2026-09-10 Con Edison
+    expenses:utilities:electricity     86.40 USD
+    assets:bank:checking               -86.40 USD
+
+2026-09-11 Chipotle
+    expenses:food:restaurant           14.85 USD
+    assets:bank:checking               -14.85 USD
+
+2026-09-12 T-Mobile
+    expenses:utilities:mobile          75.00 USD
+    assets:bank:checking               -75.00 USD
+
+2026-09-13 Amazon
+    expenses:shopping:home             34.99 USD
+    assets:bank:checking               -34.99 USD
+
+2026-09-14 Shell
+    expenses:transport:fuel            48.20 USD
+    assets:bank:checking               -48.20 USD
+
+2026-09-15 Northstar Labs  ; Direct deposit
+    assets:bank:checking               6400.00 USD
+    income:salary                      -6400.00 USD
+
+2026-09-15 Geico
+    expenses:insurance:auto            128.00 USD
+    assets:bank:checking               -128.00 USD
+
+2026-09-16 Savings transfer
+    assets:bank:savings                1000.00 USD
+    assets:bank:checking               -1000.00 USD
+
+2026-09-17 Spotify
+    expenses:subscriptions:music       11.99 USD
+    assets:bank:checking               -11.99 USD
+
+2026-09-19 AMC Theatres
+    expenses:entertainment             27.50 USD
+    assets:bank:checking               -27.50 USD
+
+2026-09-20 Amazon Prime
+    expenses:subscriptions:shopping    14.99 USD
+    assets:bank:checking               -14.99 USD
+
+2026-09-20 Costco  ; Groceries and cleaning supplies
+    expenses:food:groceries            142.40 USD
+    expenses:shopping:home             45.00 USD
+    assets:bank:checking               -187.40 USD
+
+2026-09-22 Uber
+    expenses:transport:rideshare       18.40 USD
+    assets:bank:checking               -18.40 USD
+
+2026-09-24 CVS Pharmacy
+    expenses:health:pharmacy           23.80 USD
+    assets:bank:checking               -23.80 USD
+
+2026-09-26 Uniqlo
+    expenses:shopping:clothing         79.90 USD
+    assets:bank:checking               -79.90 USD
+
+2026-09-29 Trader Joe's
+    expenses:food:groceries            66.30 USD
+    assets:bank:checking               -66.30 USD
+
+2026-10-01 Parkview Apartments  ; October rent
+    expenses:housing:rent              2450.00 USD
+    assets:bank:checking               -2450.00 USD
+
+2026-10-01 MTA OMNY
+    expenses:transport:public          132.00 USD
+    assets:bank:checking               -132.00 USD
+
+2026-10-02 Planet Fitness
+    expenses:health:fitness            24.99 USD
+    assets:bank:checking               -24.99 USD
+
+2026-10-03 Trader Joe's
+    expenses:food:groceries            92.40 USD
+    assets:bank:checking               -92.40 USD
+
+2026-10-04 Blue Bottle Coffee
+    expenses:food:cafe                 6.75 USD
+    assets:bank:checking               -6.75 USD
+
+2026-10-05 Verizon Fios
+    expenses:utilities:internet        84.99 USD
+    assets:bank:checking               -84.99 USD
+
+2026-10-06 Chipotle
+    expenses:food:restaurant           15.60 USD
+    assets:bank:checking               -15.60 USD
+
+2026-10-08 Netflix
+    expenses:subscriptions:streaming   15.49 USD
+    assets:bank:checking               -15.49 USD
+
+2026-10-08 Delta Air Lines  ; Chicago trip
+    expenses:travel:flights            248.40 USD
+    assets:bank:checking               -248.40 USD
+
+2026-10-08 Airbnb  ; 3 nights in Chicago
+    expenses:travel:lodging            612.00 USD
+    assets:bank:checking               -612.00 USD
+
+2026-10-09 Starbucks
+    expenses:food:cafe                 7.25 USD
+    assets:bank:checking               -7.25 USD
+
+2026-10-10 Con Edison
+    expenses:utilities:electricity     94.80 USD
+    assets:bank:checking               -94.80 USD
+
+2026-10-10 Union Station Food Hall
+    expenses:food:restaurant           42.80 USD
+    assets:bank:checking               -42.80 USD
+
+2026-10-11 Lyft
+    expenses:travel:transport          78.50 USD
+    assets:bank:checking               -78.50 USD
+
+2026-10-12 T-Mobile
+    expenses:utilities:mobile          75.00 USD
+    assets:bank:checking               -75.00 USD
+
+2026-10-12 Art Institute of Chicago
+    expenses:entertainment             32.00 USD
+    assets:bank:checking               -32.00 USD
+
+2026-10-14 Whole Foods Market
+    expenses:food:groceries            108.45 USD
+    assets:bank:checking               -108.45 USD
+
+2026-10-15 Northstar Labs  ; Direct deposit
+    assets:bank:checking               6400.00 USD
+    income:salary                      -6400.00 USD
+
+2026-10-15 Geico
+    expenses:insurance:auto            128.00 USD
+    assets:bank:checking               -128.00 USD
+
+2026-10-16 Savings transfer
+    assets:bank:savings                1000.00 USD
+    assets:bank:checking               -1000.00 USD
+
+2026-10-17 Spotify
+    expenses:subscriptions:music       11.99 USD
+    assets:bank:checking               -11.99 USD
+
+2026-10-17 IKEA  ; Bookcase and kitchen cart
+    expenses:shopping:home             189.00 USD
+    expenses:shopping:kitchen          64.00 USD
+    assets:bank:checking               -253.00 USD
+
+2026-10-20 Amazon Prime
+    expenses:subscriptions:shopping    14.99 USD
+    assets:bank:checking               -14.99 USD
+
+2026-10-20 Amazon
+    expenses:shopping:home             29.99 USD
+    assets:bank:checking               -29.99 USD
+
+2026-10-22 CVS Pharmacy
+    expenses:health:pharmacy           18.40 USD
+    assets:bank:checking               -18.40 USD
+
+2026-10-24 Trader Joe's
+    expenses:food:groceries            88.60 USD
+    assets:bank:checking               -88.60 USD
+
+2026-10-25 AMC Theatres
+    expenses:entertainment             31.00 USD
+    assets:bank:checking               -31.00 USD
+
+2026-10-28 Shell
+    expenses:transport:fuel            51.30 USD
+    assets:bank:checking               -51.30 USD
+
+2026-10-30 Safeway
+    expenses:food:groceries            69.85 USD
+    assets:bank:checking               -69.85 USD
+
+2026-10-31 Target
+    expenses:shopping:home             41.20 USD
+    assets:bank:checking               -41.20 USD
+
+2026-11-01 Parkview Apartments  ; November rent
+    expenses:housing:rent              2450.00 USD
+    assets:bank:checking               -2450.00 USD
+
+2026-11-01 MTA OMNY
+    expenses:transport:public          132.00 USD
+    assets:bank:checking               -132.00 USD
+
+2026-11-01 Trader Joe's
+    expenses:food:groceries            78.90 USD
+    assets:bank:checking               -78.90 USD
+
+2026-11-02 Planet Fitness
+    expenses:health:fitness            24.99 USD
+    assets:bank:checking               -24.99 USD
+
+2026-11-03 Starbucks
+    expenses:food:cafe                 6.50 USD
+    assets:bank:checking               -6.50 USD
+
+2026-11-05 Verizon Fios
+    expenses:utilities:internet        84.99 USD
+    assets:bank:checking               -84.99 USD
+
+2026-11-05 Whole Foods Market
+    expenses:food:groceries            104.30 USD
+    assets:bank:checking               -104.30 USD
+
+2026-11-07 Chipotle
+    expenses:food:restaurant           16.85 USD
+    assets:bank:checking               -16.85 USD
+
+2026-11-08 Netflix
+    expenses:subscriptions:streaming   15.49 USD
+    assets:bank:checking               -15.49 USD
+
+2026-11-10 Con Edison
+    expenses:utilities:electricity     118.50 USD
+    assets:bank:checking               -118.50 USD
+
+2026-11-10 Best Buy
+    expenses:shopping:electronics      129.99 USD
+    assets:bank:checking               -129.99 USD
+
+2026-11-12 T-Mobile
+    expenses:utilities:mobile          75.00 USD
+    assets:bank:checking               -75.00 USD
+
+2026-11-12 Safeway
+    expenses:food:groceries            76.40 USD
+    assets:bank:checking               -76.40 USD
+
+2026-11-14 Uniqlo
+    expenses:shopping:clothing         89.90 USD
+    assets:bank:checking               -89.90 USD
+
+2026-11-15 Northstar Labs  ; Direct deposit
+    assets:bank:checking               6400.00 USD
+    income:salary                      -6400.00 USD
+
+2026-11-15 Geico
+    expenses:insurance:auto            128.00 USD
+    assets:bank:checking               -128.00 USD
+
+2026-11-15 Starbucks
+    expenses:food:cafe                 6.95 USD
+    assets:bank:checking               -6.95 USD
+
+2026-11-16 Savings transfer
+    assets:bank:savings                1000.00 USD
+    assets:bank:checking               -1000.00 USD
+
+2026-11-17 Spotify
+    expenses:subscriptions:music       11.99 USD
+    assets:bank:checking               -11.99 USD
+
+2026-11-17 Trader Joe's
+    expenses:food:groceries            95.10 USD
+    assets:bank:checking               -95.10 USD
+
+2026-11-19 Sweetgreen
+    expenses:food:restaurant           15.80 USD
+    assets:bank:checking               -15.80 USD
+
+2026-11-20 Amazon Prime
+    expenses:subscriptions:shopping    14.99 USD
+    assets:bank:checking               -14.99 USD
+
+2026-11-21 AMC Theatres
+    expenses:entertainment             29.00 USD
+    assets:bank:checking               -29.00 USD
+
+2026-11-24 Safeway  ; Thanksgiving shop
+    expenses:food:groceries            168.40 USD
+    assets:bank:checking               -168.40 USD
+
+2026-11-24 Shell
+    expenses:transport:fuel            47.60 USD
+    assets:bank:checking               -47.60 USD
+
+2026-11-25 Whole Foods Market
+    expenses:food:groceries            84.20 USD
+    assets:bank:checking               -84.20 USD
+
+2026-11-27 Amazon  ; Black Friday
+    expenses:gifts                     184.30 USD
+    assets:bank:checking               -184.30 USD
+
+2026-11-27 Nike  ; Black Friday
+    expenses:shopping:clothing         96.75 USD
+    assets:bank:checking               -96.75 USD
+
+2026-11-29 Trader Joe's
+    expenses:food:groceries            61.20 USD
+    assets:bank:checking               -61.20 USD
+
+2026-12-01 Parkview Apartments  ; December rent
+    expenses:housing:rent              2450.00 USD
+    assets:bank:checking               -2450.00 USD
+
+2026-12-01 MTA OMNY
+    expenses:transport:public          132.00 USD
+    assets:bank:checking               -132.00 USD
+
+2026-12-02 Planet Fitness
+    expenses:health:fitness            24.99 USD
+    assets:bank:checking               -24.99 USD
+
+2026-12-02 Trader Joe's
+    expenses:food:groceries            81.30 USD
+    assets:bank:checking               -81.30 USD
+
+2026-12-04 Starbucks
+    expenses:food:cafe                 7.00 USD
+    assets:bank:checking               -7.00 USD
+
+2026-12-05 Verizon Fios
+    expenses:utilities:internet        84.99 USD
+    assets:bank:checking               -84.99 USD
+
+2026-12-06 Whole Foods Market
+    expenses:food:groceries            118.75 USD
+    assets:bank:checking               -118.75 USD
+
+2026-12-08 Netflix
+    expenses:subscriptions:streaming   15.49 USD
+    assets:bank:checking               -15.49 USD
+
+2026-12-09 Barnes & Noble
+    expenses:gifts                     42.60 USD
+    assets:bank:checking               -42.60 USD
+
+2026-12-10 Con Edison
+    expenses:utilities:electricity     132.60 USD
+    assets:bank:checking               -132.60 USD
+
+2026-12-11 Target
+    expenses:shopping:home             73.40 USD
+    assets:bank:checking               -73.40 USD
+
+2026-12-12 T-Mobile
+    expenses:utilities:mobile          75.00 USD
+    assets:bank:checking               -75.00 USD
+
+2026-12-13 Trader Joe's
+    expenses:food:groceries            89.50 USD
+    assets:bank:checking               -89.50 USD
+
+2026-12-14 Amazon
+    expenses:gifts                     64.99 USD
+    assets:bank:checking               -64.99 USD
+
+2026-12-15 Northstar Labs  ; Direct deposit
+    assets:bank:checking               6400.00 USD
+    income:salary                      -6400.00 USD
+
+2026-12-15 Geico
+    expenses:insurance:auto            128.00 USD
+    assets:bank:checking               -128.00 USD
+
+2026-12-16 Savings transfer
+    assets:bank:savings                1000.00 USD
+    assets:bank:checking               -1000.00 USD
+
+2026-12-16 Chipotle
+    expenses:food:restaurant           15.20 USD
+    assets:bank:checking               -15.20 USD
+
+2026-12-17 Spotify
+    expenses:subscriptions:music       11.99 USD
+    assets:bank:checking               -11.99 USD
+
+2026-12-18 Amazon  ; Holiday gifts
+    expenses:gifts                     89.99 USD
+    assets:bank:checking               -89.99 USD
+
+2026-12-18 Northstar Labs  ; Year-end bonus
+    assets:bank:checking               1500.00 USD
+    income:bonus                       -1500.00 USD
+
+2026-12-19 Trader Joe's
+    expenses:food:groceries            102.35 USD
+    assets:bank:checking               -102.35 USD
+
+2026-12-20 Amazon Prime
+    expenses:subscriptions:shopping    14.99 USD
+    assets:bank:checking               -14.99 USD
+
+2026-12-20 Starbucks
+    expenses:food:cafe                 6.75 USD
+    assets:bank:checking               -6.75 USD
+
+2026-12-21 Target
+    expenses:shopping:home             56.80 USD
+    assets:bank:checking               -56.80 USD
+
+2026-12-22 Safeway
+    expenses:food:groceries            128.40 USD
+    assets:bank:checking               -128.40 USD
+
+2026-12-23 Best Buy  ; Holiday gifts
+    expenses:shopping:electronics      199.00 USD
+    assets:bank:checking               -199.00 USD
+
+2026-12-24 Whole Foods Market
+    expenses:food:groceries            64.20 USD
+    assets:bank:checking               -64.20 USD
