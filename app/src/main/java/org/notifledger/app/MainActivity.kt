@@ -45,11 +45,9 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background,
                 ) {
-                    // The persistent "listening" notification (NotificationHelper) requires
-                    // POST_NOTIFICATIONS on API 33+; request it once on launch.
                     val permissionLauncher = rememberLauncherForActivityResult(
                         ActivityResultContracts.RequestPermission()
-                    ) { /* result ignored; status notification simply won't show if denied */ }
+                    ) { }
                     LaunchedEffect(Unit) {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                             val granted = ContextCompat.checkSelfPermission(

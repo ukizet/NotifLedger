@@ -14,7 +14,6 @@ import org.notifledger.app.model.DisplayMode
 import org.notifledger.app.parser.ParserEngine
 import org.notifledger.app.settings.SettingsManager
 
-/** State for the settings screen. */
 class SettingsViewModel(application: Application) : AndroidViewModel(application) {
 
     private val app = getApplication<NotifLedgerApp>()
@@ -83,11 +82,6 @@ class SettingsViewModel(application: Application) : AndroidViewModel(application
         app.writeScope.launch { app.settings.setUndoBufferSize(size) }
     }
 
-    /**
-     * Parses a pasted notification and appends the result, returning what
-     * happened so the Test dialog can show it. Lives here because the Test
-     * entry moved from the bottom bar into Settings.
-     */
     suspend fun simulateNotification(title: String, text: String): String {
         val defaultAccount = app.settings.defaultAccount.first()
         val defaultCurrency = app.settings.defaultCurrency.first()

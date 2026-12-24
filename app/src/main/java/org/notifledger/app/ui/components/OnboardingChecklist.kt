@@ -25,10 +25,6 @@ import org.notifledger.app.R
 
 data class OnboardingItem(val label: String, val done: Boolean, val onClick: () -> Unit)
 
-/**
- * First-run checklist card. Renders only while at least one item is incomplete —
- * once everything is done the card disappears so it never becomes noise.
- */
 @Composable
 fun OnboardingChecklist(items: List<OnboardingItem>, modifier: Modifier = Modifier) {
     if (items.all { it.done }) return

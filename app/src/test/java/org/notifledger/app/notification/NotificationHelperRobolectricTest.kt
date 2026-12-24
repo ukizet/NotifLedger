@@ -17,10 +17,6 @@ import org.notifledger.app.NotifLedgerApp
 import org.notifledger.app.R
 import org.notifledger.app.log.AppLogger
 
-/**
- * [NotificationHelper] against the real NotificationManager: the listener-access
- * check, the channel and id of the status notification, and its text.
- */
 @RunWith(AndroidJUnit4::class)
 class NotificationHelperRobolectricTest {
 

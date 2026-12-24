@@ -18,14 +18,6 @@ import org.notifledger.app.settings.SettingsManager
 import org.notifledger.app.settings.dataStore
 import org.notifledger.app.testing.GrantNotificationPermissionRule
 
-/**
- * The navigation graph only exists inside MainActivity, so this is the layer
- * that proves the bottom bar reaches every screen and back returns to Main.
- *
- * The activity is launched by hand (not by a compose rule) so the journal
- * path can be cleared before it starts: a stale path from another test would
- * put an error snackbar over the bottom bar.
- */
 @RunWith(AndroidJUnit4::class)
 class MainActivityNavigationTest {
 

@@ -47,11 +47,9 @@ data class DonutSlice(
     val label: String,
     val value: BigDecimal,
     val amountText: String,
-    /** The account stem a tap filters on, sub-accounts included; null for the merged "Other" slice. */
     val account: String? = null,
 )
 
-/** Widely separated hues, so neighbouring slices never look alike. */
 private val SliceColors = listOf(
     Color(0xFF4FC3F7),
     Color(0xFFFFB74D),
@@ -67,7 +65,6 @@ private val DonutStroke = 28.dp
 
 private const val DimmedAlpha = 0.3f
 
-/** Test handle for the dial, the ring a finger selects a slice on. */
 const val DONUT_DIAL_TAG = "donutDial"
 
 @Composable
@@ -236,10 +233,6 @@ private fun LegendRow(
     }
 }
 
-/**
- * Index of the slice drawn at [position], or null when the touch misses the
- * ring. Angles start at the top and run clockwise like the arcs themselves.
- */
 internal fun donutSliceIndexAt(
     position: Offset,
     size: Size,

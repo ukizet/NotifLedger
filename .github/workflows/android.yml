@@ -1,4 +1,3 @@
-# Builds the debug APK and runs JVM unit tests on pushes and PRs to develop and master.
 name: Android CI
 
 on:
@@ -41,8 +40,6 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
 
       - name: Build and test
-        # The instrumented tests need a device, so CI only compiles them; that
-        # still catches source rot without an emulator.
         run: ./gradlew assembleDebug testDebugUnitTest assembleDebugAndroidTest --console=plain
 
   release:

@@ -23,10 +23,6 @@ import org.notifledger.app.ui.util.toPickerDate
 import org.notifledger.app.ui.util.toPickerMillis
 import java.time.LocalDate
 
-/**
- * Date text field (YYYY-MM-DD) with a calendar button that opens a date picker.
- * The text stays editable so dates can still be typed by hand.
- */
 @Composable
 fun DateField(
     value: String,

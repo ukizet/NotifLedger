@@ -18,13 +18,6 @@ import org.junit.Test
 import java.io.File
 import java.nio.file.Files
 
-/**
- * Exercises the real DataStore-backed [SettingsManager] on the JVM.
- *
- * A wrong preference key, a wrong default, or two settings sharing one key
- * fails here. The comma-separated source encoding itself is covered by
- * SettingsCodecsTest.
- */
 class SettingsManagerTest {
 
     private val dir = Files.createTempDirectory("notifledger-settings-test").toFile()
@@ -106,12 +99,6 @@ class SettingsManagerTest {
         assertEquals(emptyList<String>(), settings.notificationSources.first())
     }
 
-    /**
-     * The stored key names are a persistence contract: renaming one silently
-     * orphans every existing user's stored setting, and the round-trip test
-     * above cannot see that because it reads and writes through the same
-     * constants. These literals must not change.
-     */
     @Test
     fun `stored key names are unchanged`() = runBlocking {
         settings.setJournalPath("content://journal")

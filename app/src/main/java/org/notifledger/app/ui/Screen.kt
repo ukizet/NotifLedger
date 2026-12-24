@@ -1,9 +1,5 @@
 package org.notifledger.app.ui
 
-/**
- * Represents a screen in the app's navigation.
- * Design §4 — each screen maps to a section of the design doc.
- */
 sealed class Screen(val route: String) {
     data object Main : Screen("main")
     data object QuickAdd : Screen("quick_add")

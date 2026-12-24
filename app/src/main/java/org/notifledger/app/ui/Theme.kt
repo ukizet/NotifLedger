@@ -13,7 +13,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import org.notifledger.app.model.ColorSource
 
-/** The pure-black canvas and the container tones that carry its elevation. */
 private val AmoledBlack = Color(0xFF000000)
 private val AmoledBright = Color(0xFF3A383D)
 private val AmoledContainerLow = Color(0xFF121014)
@@ -21,12 +20,6 @@ private val AmoledContainer = Color(0xFF1A181C)
 private val AmoledContainerHigh = Color(0xFF242226)
 private val AmoledContainerHighest = Color(0xFF2E2C31)
 
-/**
- * AMOLED-friendly dark scheme: background and surface are pure black so the app
- * blends into OLED panels, which means the container roles carry all the
- * elevation. Every role material3 1.5 defines is set, including the
- * surfaceContainer* and surfaceDim/Bright family that 1.1.2 did not expose.
- */
 private val AmoledDarkColorScheme = darkColorScheme(
     primary = Color(0xFF90CAF9),
     onPrimary = Color(0xFF003258),
@@ -78,10 +71,6 @@ private val AmoledDarkColorScheme = darkColorScheme(
     onTertiaryFixedVariant = Color(0xFF54285F),
 )
 
-/**
- * The same brand dark scheme on the Material baseline neutrals instead of black,
- * for anyone who prefers elevated greys over an OLED-black canvas.
- */
 private val DarkColorScheme = AmoledDarkColorScheme.copy(
     background = Color(0xFF141218),
     surface = Color(0xFF141218),
@@ -94,7 +83,6 @@ private val DarkColorScheme = AmoledDarkColorScheme.copy(
     surfaceContainerHighest = Color(0xFF36343B),
 )
 
-/** Keeps a scheme's accents but swaps its neutrals for the pure-black set. */
 private fun ColorScheme.withAmoledSurfaces(): ColorScheme = copy(
     background = AmoledBlack,
     surface = AmoledBlack,
@@ -159,11 +147,6 @@ private val LightColorScheme = lightColorScheme(
     onTertiaryFixedVariant = Color(0xFF54285F),
 )
 
-/**
- * [colorSource] defaults to the built-in schemes and [blackBackground] to the
- * AMOLED canvas, so tests and previews keep the app's own look; the app passes
- * the stored settings, and dynamic colour is ignored below Android 12.
- */
 @Composable
 fun NotifLedgerTheme(
     colorSource: ColorSource = ColorSource.BuiltIn,

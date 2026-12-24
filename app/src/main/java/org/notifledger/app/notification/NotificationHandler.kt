@@ -17,10 +17,6 @@ object NotificationHandler {
         return packageName in allowedPackages
     }
 
-    /**
-     * Match [title] against [rules] in order. Returns the first matching rule's account,
-     * or [DEFAULT_EXPENSE_ACCOUNT] if no rule matches.
-     */
     fun matchCategory(title: String, rules: List<CategorizationRule>): String {
         for (rule in rules) {
             if (rule.match.isNotBlank()) {
@@ -66,10 +62,6 @@ object NotificationHandler {
         )
     }
 
-    /**
-     * Never null: a parse that finds no number still posts a best-effort entry.
-     * The non-null return type encodes the "never gated, never dropped" invariant.
-     */
     fun processNotification(
         title: String,
         text: String,

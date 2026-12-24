@@ -4,7 +4,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The stored form of the main screen's sort order, and the tables EntrySorting relies on. */
 class SortOrderTest {
 
     @Test
@@ -27,7 +26,6 @@ class SortOrderTest {
         assertEquals(SortOrder.NewestFirst, SortOrder.fromValue(""))
         assertEquals(SortOrder.NewestFirst, SortOrder.fromValue("   "))
         assertEquals(SortOrder.NewestFirst, SortOrder.fromValue("bogus"))
-        // The stored names are exact; a case variant is unknown, not a match.
         assertEquals(SortOrder.NewestFirst, SortOrder.fromValue("PAYEE_ASCENDING"))
     }
 

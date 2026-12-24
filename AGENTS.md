@@ -5,8 +5,7 @@ drives them. This file is the single source of truth for build commands,
 conventions, design invariants, and non-goals. Read the "Design invariants" and
 "Non-goals" sections before changing core flow — many "obvious improvements"
 are explicit non-goals.
-`docs/architecture.md` holds the diagrams; `docs/TODO.md` is a historical review
-log, not instructions.
+`docs/architecture.md` holds the diagrams.
 
 ## Reference: NanoLedger
 
@@ -266,8 +265,7 @@ instruction.
 
 ## Deliberately skipped (accepted residuals)
 
-From the completed review rounds in `docs/TODO.md`; don't reopen without a new
-instruction:
+From completed review rounds; don't reopen without a new instruction:
 
 - `SettingsViewModel.simulateNotification` bypasses categorization rules and
   hardcodes `expenses:unknown`; `NotificationHandler.DEFAULT_EXPENSE_ACCOUNT`
@@ -333,6 +331,8 @@ source of truth.
 
 **Simple beats clever**
 
+- There is no point in building a perfect system. Build one that fails cheaply
+  and recovers fast.
 - Write the dumbest version that works; optimize measured, not guessed.
 - No abstraction layers, factories, or indirection until 3+ concrete cases need
   them. Don't build for a future that might not come.
@@ -358,9 +358,12 @@ source of truth.
 
 **Comments**
 
-- Comments explain _why_, never _what_. If the _what_ isn't obvious, rewrite the
-  code — don't caption it. Delete commented-out code; that's what git history is
-  for.
+- Code has no comments (including KDoc and file/class headers). It must be
+  self-explaining and obvious; rewrite it until it is.
+- If code still needs an explanation — for example because making it obvious
+  would require adding unnecessary code — write that explanation in the
+  documentation and diagrams under `docs/`, never in the code. Delete
+  commented-out code; that's what git history is for.
 
 **Errors**
 

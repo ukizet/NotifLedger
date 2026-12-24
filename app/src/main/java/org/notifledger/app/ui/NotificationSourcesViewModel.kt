@@ -8,7 +8,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.notifledger.app.NotifLedgerApp
 
-/** State for the notification sources screen. */
 class NotificationSourcesViewModel(application: Application) : AndroidViewModel(application) {
 
     private val app = getApplication<NotifLedgerApp>()

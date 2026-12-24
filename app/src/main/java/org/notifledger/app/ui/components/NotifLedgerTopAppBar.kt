@@ -13,10 +13,6 @@ import com.composables.icons.lucide.ArrowLeft
 import com.composables.icons.lucide.Lucide
 import org.notifledger.app.R
 
-/**
- * Standard top bar for secondary screens: a title slot plus a back button using the
- * Lucide ArrowLeft. Extracted because six screens had the same navigationIcon block.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NotifLedgerTopAppBar(

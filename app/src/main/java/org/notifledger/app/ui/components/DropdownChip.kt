@@ -26,17 +26,6 @@ import com.composables.icons.lucide.Lucide
 
 private val chipIconSize = 18.dp
 
-/**
- * A Material assist chip that opens a menu — the M3 pattern for a compact
- * control whose label carries the current choice. [menu] is handed a dismiss
- * callback so that picking an item closes the menu again.
- *
- * [contentDescription] replaces the label for screen readers, for labels that
- * only read as a value next to their neighbours (a bare page size, say).
- *
- * [fillWidth] stretches the chip to the width its modifier is given, with the
- * chevron parked at the far end; without it the chip hugs its label.
- */
 @Composable
 internal fun DropdownChip(
     label: String,
@@ -54,16 +43,7 @@ internal fun DropdownChip(
             onClick = { isExpanded = true },
             label = {
                 if (fillWidth) {
-                    // The chevron travels inside the label here: a chip-level
-                    // trailing icon would be measured after a label that
-                    // already took the whole row, leaving it no width.
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        ChipLabel(text = label, modifier = Modifier.weight(1f))
-                        ChipChevron()
-                    }
+                    ChipLabelWithChevron(label)
                 } else {
                     ChipLabel(text = label)
                 }
@@ -88,6 +68,17 @@ internal fun DropdownChip(
         ) {
             menu(dismiss)
         }
+    }
+}
+
+@Composable
+private fun ChipLabelWithChevron(label: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        ChipLabel(text = label, modifier = Modifier.weight(1f))
+        ChipChevron()
     }
 }
 

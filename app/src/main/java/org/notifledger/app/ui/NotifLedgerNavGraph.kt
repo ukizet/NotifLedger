@@ -23,8 +23,6 @@ fun NotifLedgerNavGraph(navController: NavHostController) {
     NavHost(
         navController = navController,
         startDestination = Screen.Main.route,
-        // Spatial specs move the screen, effects specs fade it: the Material
-        // motion guidance keeps opacity off the underdamped spatial springs.
         enterTransition = {
             slideInHorizontally(spatialSpec) { it / 8 } + fadeIn(effectsSpec)
         },

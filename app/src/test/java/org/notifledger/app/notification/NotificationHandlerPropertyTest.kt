@@ -15,13 +15,6 @@ import org.notifledger.app.model.CategorizationRule
 import org.notifledger.app.model.Source
 import org.notifledger.app.testing.arbPayee
 
-/**
- * Properties of the notification path.
- *
- * The design invariant is "never gated, never dropped": whatever a bank sends,
- * the handler has to produce a two-posting entry, and the rule list has to stay
- * an ordered, fault-tolerant lookup rather than a source of exceptions.
- */
 class NotificationHandlerPropertyTest {
 
     private val defaultAccount = "assets:bank:checking"
@@ -55,8 +48,6 @@ class NotificationHandlerPropertyTest {
 
                 val account = NotificationHandler.matchCategory("Rema 1000", rules)
 
-                // Either the pattern matched, or it was skipped and the second rule won. The
-                // fallback must never be reached, because that would mean a rule was dropped.
                 assertTrue(
                     "unexpected $account for pattern \"$pattern\"",
                     account == "expenses:broken" || account == "expenses:rema",
@@ -69,7 +60,6 @@ class NotificationHandlerPropertyTest {
     fun `every notification becomes an entry with two postings`() {
         runBlocking {
             checkAll(Arb.string(0, 80), Arb.string(0, 80), arbLiteralRules) { title, text, rules ->
-                // Non-null is in the signature: whatever the text, an entry always comes back.
                 val tx = NotificationHandler.processNotification(title, text, defaultAccount, rules = rules)
                 val amount = tx.postings.first().amount
 
@@ -95,7 +85,6 @@ class NotificationHandlerPropertyTest {
         }
     }
 
-    /** Payee words, so a plain substring scan is an independent oracle for the regex match. */
     private val literalMatches = listOf("Rema", "Kiwi", "Extra", "Spotify", "Ruter", "Coop", "Vinmonopolet")
 
     private val arbRuleAccount: Arb<String> =

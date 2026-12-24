@@ -10,10 +10,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.notifledger.app.model.SortOrder
 
-/**
- * The sort chip above the journal: its label is the active order, and picking
- * an order from its menu reports that order back.
- */
 @RunWith(AndroidJUnit4::class)
 class MainSortControlRobolectricTest {
 

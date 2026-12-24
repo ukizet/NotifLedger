@@ -28,11 +28,6 @@ import org.notifledger.app.testing.writeJournal
 import org.robolectric.Robolectric
 import java.io.File
 
-/**
- * [MainViewModel] against the real application: settings become the initial
- * state, filters round-trip through filesDir, and paging stays inside the page
- * range.
- */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
 class MainViewModelRobolectricTest {
@@ -41,7 +36,6 @@ class MainViewModelRobolectricTest {
 
     @Before
     fun setUp() {
-        // viewModelScope runs on Dispatchers.Main.immediate.
         Dispatchers.setMain(UnconfinedTestDispatcher())
         app = ApplicationProvider.getApplicationContext<NotifLedgerApp>()
         Robolectric.setupContentProvider(
@@ -212,7 +206,6 @@ class MainViewModelRobolectricTest {
             viewModel.nextPage()
             assertEquals(listOf("2026-01-01"), awaitPage(viewModel) { it.page == 2 }.entries.map { it.date })
 
-            // On the last page already: nextPage must not publish a page past pageCount - 1.
             viewModel.nextPage()
             assertEquals(2, awaitPage(viewModel) { it.page == 2 }.page)
 
@@ -222,7 +215,6 @@ class MainViewModelRobolectricTest {
             viewModel.previousPage()
             assertEquals(0, awaitPage(viewModel) { it.page == 0 }.page)
 
-            // On the first page already: previousPage must not publish a negative page.
             viewModel.previousPage()
             assertEquals(0, awaitPage(viewModel) { it.page == 0 }.page)
         }
@@ -231,10 +223,6 @@ class MainViewModelRobolectricTest {
     private suspend fun awaitPage(viewModel: MainViewModel, predicate: suspend (EntryPage) -> Boolean): EntryPage =
         withTimeout(5_000) { viewModel.entryPage.first(predicate) }
 
-    /**
-     * MainViewModel loads filters from disk on Dispatchers.IO at construction.
-     * addFilter edits that loaded list, so the test waits for it to land.
-     */
     private fun awaitFiltersLoaded(viewModel: MainViewModel, count: Int) {
         runBlocking { withTimeout(5_000) { viewModel.filters.first { it.size == count } } }
     }
@@ -246,11 +234,6 @@ class MainViewModelRobolectricTest {
     private fun filter(account: String): TransactionFilter =
         TransactionFilter(label = account, account = account)
 
-    /**
-     * persistFilters saves on Dispatchers.IO, so the published flow can be
-     * ahead of the file FilterIO later loads. Match the exact content: the
-     * previous save can have the same number of filters.
-     */
     private fun awaitSavedFilters(expected: List<TransactionFilter>): List<TransactionFilter> = runBlocking {
         withTimeout(5_000) {
             var saved = FilterIO.loadFilters(filtersDir())
@@ -264,10 +247,6 @@ class MainViewModelRobolectricTest {
 
     private fun filtersDir(): File = File(app.filesDir, "filters")
 
-    /**
-     * The settings DataStore is a singleton for the whole test JVM, so values
-     * written by one test would otherwise leak into the next one.
-     */
     private fun resetSettings() {
         runBlocking {
             app.settings.setJournalPath("")

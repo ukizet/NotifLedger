@@ -16,7 +16,6 @@ import org.notifledger.app.model.CategorizationRule
 import org.notifledger.app.parser.RuleIO
 import java.io.File
 
-/** State for the categorization rules screen. */
 class CategorizationRulesViewModel(application: Application) : AndroidViewModel(application) {
 
     private val app = getApplication<NotifLedgerApp>()

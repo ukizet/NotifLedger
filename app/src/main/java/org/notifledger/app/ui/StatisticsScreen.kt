@@ -247,7 +247,6 @@ private fun ColumnScope.ChartsPager(
     PagerDots(selectedPage = pagerState.currentPage, pageCount = CHART_PAGES)
 }
 
-/** The donut, the bars and the interactive line: one page each. */
 private const val CHART_PAGES = 3
 
 @Composable
@@ -276,7 +275,6 @@ private fun PagerDots(
     }
 }
 
-/** The window the picker offers: quick presets, then the last twelve months. */
 private sealed interface PeriodChoice {
     data class Preset(val preset: PeriodPreset) : PeriodChoice
     data class Month(val month: YearMonth) : PeriodChoice

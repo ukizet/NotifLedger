@@ -14,10 +14,12 @@ object FilterMatcher {
         filters.filter { it.mode == FilterMode.EXCLUDE }.map { it.account }.toSet()
 
     fun matches(entry: JournalEntry, includeAccounts: Set<String>, excludeAccounts: Set<String>): Boolean =
-        (includeAccounts.isEmpty() || entry.postings.any { it.matches(includeAccounts) }) &&
-            entry.postings.none { it.matches(excludeAccounts) }
+        (includeAccounts.isEmpty() || entry.postings.any { it.matchesAnyOf(includeAccounts) }) &&
+            entry.postings.none { it.matchesAnyOf(excludeAccounts) }
 
-    /** A filter account also covers its sub-accounts: `expenses:groceries` matches `expenses:groceries:snacks`. */
-    private fun Posting.matches(accounts: Set<String>): Boolean =
-        accounts.any { account == it || account.startsWith("$it:") }
+    private fun Posting.matchesAnyOf(accounts: Set<String>): Boolean =
+        accounts.any { filterAccount -> matchesAccountOrSubaccount(account, filterAccount) }
+
+    private fun matchesAccountOrSubaccount(account: String, filterAccount: String): Boolean =
+        account == filterAccount || account.startsWith("$filterAccount:")
 }

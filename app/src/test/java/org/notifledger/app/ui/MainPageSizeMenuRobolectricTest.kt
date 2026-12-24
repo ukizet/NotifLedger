@@ -14,10 +14,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/**
- * The page-size control: a bare number on the chip, the sizes spelled out in
- * its menu, and a dialog for sizes the presets do not cover.
- */
 @RunWith(AndroidJUnit4::class)
 class MainPageSizeMenuRobolectricTest {
 

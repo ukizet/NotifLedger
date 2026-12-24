@@ -23,13 +23,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import org.notifledger.app.R
 
-/**
- * Repeated "Card with title + value, edit-toggle reveals an OutlinedTextField + Save"
- * row used by SettingsScreen. Three near-identical blocks justified the extraction.
- *
- * Container color is explicitly surfaceVariant so the card stays visible on the
- * AMOLED dark theme (where surface = #000000); see Theme.kt.
- */
 @Composable
 fun EditableSettingRow(
     title: String,

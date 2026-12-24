@@ -17,13 +17,11 @@
     <string name="not_set">Not set</string>
     <string name="remove">Remove</string>
 
-    <!-- Bottom navigation -->
     <string name="nav_rules">Rules</string>
     <string name="nav_journal">Journal</string>
     <string name="nav_statistics">Stats</string>
     <string name="nav_icons">Icons</string>
 
-    <!-- Transaction form fields -->
     <string name="amount">Amount</string>
     <string name="payee">Payee</string>
     <string name="account">Account</string>
@@ -39,7 +37,6 @@
     <string name="form_hide_details">Hide details</string>
     <string name="form_unbalanced">Amounts must add up to zero</string>
 
-    <!-- Main screen -->
     <string name="no_journal_selected">Select a journal file to begin</string>
     <string name="no_transactions">No transactions yet. Add one with the + button.</string>
     <string name="edit_transaction">Edit transaction</string>
@@ -51,7 +48,6 @@
     <string name="notif_text_placeholder">e.g. Betalt 184.50 kr hos Rema 1000</string>
     <string name="test_parse_write">Test parse &amp; write</string>
 
-    <!-- Journal list controls -->
     <string name="sort_newest_first">Newest first</string>
     <string name="sort_oldest_first">Oldest first</string>
     <string name="sort_highest_amount">Highest amount first</string>
@@ -70,7 +66,6 @@
     <string name="page_previous">Previous page</string>
     <string name="page_next">Next page</string>
 
-    <!-- Transaction filters -->
     <string name="filter_add">Add filter</string>
     <string name="filter_add_title">Add filter</string>
     <string name="filter_rename_title">Rename filter</string>
@@ -92,26 +87,22 @@
     <string name="filter_state_off">Off</string>
     <string name="no_matching_transactions">No transactions match the active filters</string>
 
-    <!-- Transaction table -->
     <string name="column_date">Date</string>
     <string name="column_payee">Payee</string>
     <string name="column_account">Account</string>
     <string name="column_amount">Amount</string>
     <string name="column_currency">Currency</string>
 
-    <!-- Bulk edit -->
     <string name="bulk_change_title">Change selected</string>
     <string name="bulk_selected_count">%1$d selected</string>
     <string name="bulk_change_hint">Leave a field blank to keep it unchanged. Amounts can\'t be changed in bulk.</string>
 
-    <!-- Onboarding -->
     <string name="onboarding_title">Setup checklist</string>
     <string name="onboarding_pick_journal">Pick journal file</string>
     <string name="onboarding_grant_access">Grant notification access</string>
     <string name="onboarding_add_source">Add a notification source</string>
     <string name="onboarding_set_account">Set default account</string>
 
-    <!-- Settings -->
     <string name="default_account">Default payment account</string>
     <string name="default_currency">Default currency</string>
     <string name="display_mode">Transactions view</string>
@@ -142,7 +133,6 @@
     <string name="test_notification">Test notification</string>
     <string name="test_notification_hint">Paste a notification to test parsing and writing.</string>
 
-    <!-- Notification sources -->
     <string name="notification_sources">Notification sources</string>
     <string name="add_app">Add app</string>
     <string name="notif_sources_intro">Apps that NotifLedger listens to for notifications.</string>
@@ -150,7 +140,6 @@
     <string name="search_apps">Search apps…</string>
     <string name="no_apps_match">No apps match your search.</string>
 
-    <!-- Statistics -->
     <string name="statistics">Statistics</string>
     <string name="stats_all_accounts">All accounts</string>
     <string name="stats_period">Period</string>
@@ -172,7 +161,6 @@
     </plurals>
     <string name="stats_empty">No transactions in this period.</string>
 
-    <!-- Categorization rules -->
     <string name="add_rule">Add rule</string>
     <string name="no_rules_hint">No categorization rules yet. Transactions default to expenses:unknown.</string>
     <string name="rule_default_label">(default)</string>
@@ -182,11 +170,9 @@
     <string name="rules_delete_confirm">Delete this rule?</string>
     <string name="invalid_regex_pattern">Invalid regex pattern</string>
 
-    <!-- Raw journal -->
     <string name="no_journal_or_empty">No journal file selected or file is empty.</string>
     <string name="raw_journal_open_error">Couldn\'t open journal — permission may have been revoked. Re-select the file in Settings.</string>
 
-    <!-- Logs -->
     <string name="clear_logs">Clear logs</string>
     <string name="filter_all">All</string>
     <string name="filter_info">Info</string>
@@ -200,7 +186,6 @@
     <string name="logs_raw">Raw</string>
     <string name="logs_raw_empty">No raw log file yet.</string>
 
-    <!-- Foreground notification shown by NotificationHelper -->
     <string name="notif_listening_title">NotifLedger is listening</string>
     <string name="notif_listening_text">Monitoring notifications from allowed sources</string>
     <string name="notif_not_listening_text">Tap to enable notification listener access</string>

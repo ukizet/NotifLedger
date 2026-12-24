@@ -27,13 +27,6 @@ import org.notifledger.app.testing.arbJournalEntries
 import org.notifledger.app.testing.arbPayee
 import org.notifledger.app.testing.numbered
 
-/**
- * Properties of the main transaction list.
- *
- * EntryListTest pins individual sort, filter and paging examples; these
- * properties pin what has to hold for every journal: a sort only reorders,
- * paging loses nothing, and a filter never lets a hidden account through.
- */
 class EntryListPropertyTest {
 
     @Test
@@ -85,7 +78,6 @@ class EntryListPropertyTest {
         runBlocking {
             checkAll(arbNumberedEntries, arbPageQuery) { entries, query ->
                 val firstPage = EntryList.visible(entries, query.filters, query.sort, query.limit)
-                // A limit below one still shows one entry per page, so the bound uses the same floor.
                 val pageSize = query.limit.coerceAtLeast(1)
                 val wholeList = EntryList.visible(
                     entries,
@@ -144,7 +136,6 @@ class EntryListPropertyTest {
         }
     }
 
-    /** Whether the comparator's own key for [order] runs first, then second, in that direction. */
     private fun isInOrder(order: SortOrder, first: JournalEntry, second: JournalEntry): Boolean =
         when (order.column) {
             SortColumn.Date -> inDirection(order.direction, first.date, second.date)
@@ -157,16 +148,12 @@ class EntryListPropertyTest {
     private fun <T : Comparable<T>> inDirection(direction: SortDirection, first: T, second: T): Boolean =
         if (direction == SortDirection.Ascending) first <= second else first >= second
 
-    /** The first posting, or blanks when an entry has none: exactly the cells the table shows. */
     private fun firstAccount(entry: JournalEntry): String = entry.postings.firstOrNull()?.account?.lowercase() ?: ""
 
     private fun firstCurrency(entry: JournalEntry): String = entry.postings.firstOrNull()?.currency?.lowercase() ?: ""
 
-    /** A blank amount is auto-balanced, which reads as zero when sorting by amount. */
     private fun firstAmount(entry: JournalEntry): Double = entry.postings.firstOrNull()?.amount?.toDoubleOrNull() ?: 0.0
 
-    // These generators are local instead of arbJournalEntries because the amount
-    // key has to see blank (auto-balanced) and negative first postings too.
     private val arbSortAmount: Arb<String> =
         Arb.bind(arbCanonicalAmount, Arb.int(0, 4), Arb.boolean()) { amount, variant, isNegative ->
             when {
@@ -196,7 +183,6 @@ class EntryListPropertyTest {
 
     private val arbFilters: Arb<List<TransactionFilter>> = Arb.list(arbFilter, 0..3)
 
-    /** At least one exclude filter, so the "never shows a hidden account" claim always bites. */
     private val arbFiltersWithExclude: Arb<List<TransactionFilter>> =
         Arb.bind(arbAccount, arbFilters) { account, filters ->
             filters + TransactionFilter(label = account, account = account, mode = FilterMode.EXCLUDE)
@@ -206,7 +192,6 @@ class EntryListPropertyTest {
 
     private val arbSort: Arb<SortOrder> = Arb.of(*SortOrder.entries.toTypedArray())
 
-    /** One paging request: the filters, page size and sort the screen would hold together. */
     private data class PageQuery(
         val filters: List<TransactionFilter>,
         val limit: Int,

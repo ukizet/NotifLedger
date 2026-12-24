@@ -8,7 +8,6 @@ import org.junit.Test
 
 class ChartInteractionTest {
 
-    // An 180dp dial: the ring runs from 48 to 104, centred on a radius of 76.
     private val dialSize = Size(180f, 180f)
     private val stroke = 28f
     private val quarters = listOf(90f, 90f, 90f, 90f)

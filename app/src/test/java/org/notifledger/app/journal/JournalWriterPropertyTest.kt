@@ -18,14 +18,6 @@ import org.notifledger.app.testing.arbTransactions
 import org.notifledger.app.testing.journalContentOf
 import java.math.BigDecimal
 
-/**
- * Properties of the pure journal text formatter.
- *
- * The round trip format -> readAll is the contract the rest of the app leans
- * on: whatever the writer emits, the reader has to give back. The other
- * properties cover the two mutations that rewrite existing text (replace,
- * delete) and hledger's amount syntax.
- */
 class JournalWriterPropertyTest {
 
     @Test

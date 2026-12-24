@@ -18,13 +18,6 @@ import org.notifledger.app.testing.readJournal
 import org.notifledger.app.testing.writeJournal
 import java.io.File
 
-/**
- * The journal write path against Android's real ContentResolver.
- *
- * The Robolectric test covers the same code on the JVM; this one proves the
- * document modes ("wt" truncation), the backup files and the parser behave the
- * same on a device, where the resolver is not a shadow.
- */
 @RunWith(AndroidJUnit4::class)
 class JournalRepositoryInstrumentedTest {
 
@@ -89,7 +82,6 @@ class JournalRepositoryInstrumentedTest {
             app.contentResolver.writeJournal(InMemoryJournalProvider.URI, firstEntry)
             repeat(12) { repository.append(journal, transaction("Kiwi", "1.00")) }
 
-            // Same-millisecond names can collide, so the cap is the assertion, not the count.
             val backups = File(app.filesDir, "backups").listFiles().orEmpty()
             assertTrue("kept ${backups.size} backups", backups.size <= 10)
         }

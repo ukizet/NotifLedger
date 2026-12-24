@@ -28,7 +28,6 @@ import org.notifledger.app.model.TransactionFilter
 import org.notifledger.app.settings.SettingsManager
 import java.io.File
 
-/** State for the main transaction list: filters, sorting, paging, edits, simulate. */
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val app = getApplication<NotifLedgerApp>()
@@ -80,7 +79,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     val canRedo: StateFlow<Boolean> = app.journalHistory.canRedo
 
-    /** Filtered + sorted + paginated entries ready for the UI. */
     val entryPage: StateFlow<EntryPage> = combine(
         app.journalSession.entries,
         _sortOrder,
@@ -107,7 +105,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList()
     )
 
-    /** Chosen Lucide icon per category account, shown on every transaction. */
     val categoryIcons: StateFlow<Map<String, String>> = app.settings.categoryIcons.stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap()
     )
@@ -245,18 +242,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun redo() = stepHistory(undo = false)
 
-    /**
-     * Restores the neighbouring journal state. A restore only applies while the
-     * file still holds what the step expects, so an edit made outside the app
-     * clears the history instead of being silently overwritten.
-     */
     private fun stepHistory(undo: Boolean) {
         viewModelScope.launch {
             val path = settings.journalPath.first()
             if (path.isBlank()) return@launch
             val step = if (undo) app.journalHistory.undo() else app.journalHistory.redo()
             if (step == null) return@launch
-            if (app.journalRepository.restore(path, step.expected, step.restore)) {
+            val wasRestored = app.journalRepository.restore(path, step.expected, step.restore)
+            if (wasRestored) {
                 emitMessage(if (undo) "Undid last change" else "Redid change")
                 reload()
             } else {
@@ -297,11 +290,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         persistFilters(current + TransactionFilter(label = trimmed, account = trimmed))
     }
 
-    /**
-     * Shows one statistics category on the list: an existing chip for that
-     * account is switched on, otherwise a new chip takes the place of the
-     * oldest one when the row is full.
-     */
     fun showCategoryFilter(account: String, label: String) {
         val trimmed = account.trim()
         if (trimmed.isBlank()) return

@@ -18,11 +18,6 @@ import org.notifledger.app.model.Posting
 import org.notifledger.app.ui.NotifLedgerTheme
 import org.notifledger.app.ui.formatDisplayDate
 
-/**
- * Behaviour of the journal row: what it shows, and what a tap, a long press
- * and a swipe do. Selection only recolours the card, so the only selection
- * behaviour a semantics test can see is that selection mode turns the swipe off.
- */
 @RunWith(AndroidJUnit4::class)
 class TransactionRowRobolectricTest {
 

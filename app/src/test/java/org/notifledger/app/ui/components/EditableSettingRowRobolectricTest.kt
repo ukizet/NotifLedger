@@ -14,11 +14,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.notifledger.app.ui.NotifLedgerTheme
 
-/**
- * The settings card that toggles between a read-only value and an editable
- * field. It only trims what it saves, so these tests pin the trim and the
- * fact that validation is left to the caller.
- */
 @RunWith(AndroidJUnit4::class)
 class EditableSettingRowRobolectricTest {
 
@@ -52,8 +47,6 @@ class EditableSettingRowRobolectricTest {
 
     @Test
     fun `a blank value is saved as an empty string`() {
-        // The row has no blank guard: callers validate. Pinning it keeps a
-        // future validation change a deliberate one.
         var saved: String? = null
         renderRow(onSave = { saved = it })
 

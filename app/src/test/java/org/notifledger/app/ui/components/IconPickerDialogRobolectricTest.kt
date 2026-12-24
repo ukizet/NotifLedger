@@ -14,10 +14,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.notifledger.app.ui.NotifLedgerTheme
 
-/**
- * The picker shows the whole Lucide catalogue, so the grid is lazy: only the
- * first rows exist until the search narrows it down.
- */
 @RunWith(AndroidJUnit4::class)
 class IconPickerDialogRobolectricTest {
 

@@ -314,7 +314,6 @@ private fun levelFilterChipColors(level: LogLevel?) = when (level) {
     LogLevel.INFO -> FilterChipDefaults.filterChipColors(
         selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
     )
-    // Teal/secondary reads as "less severe than error", not as a third accent category.
     LogLevel.WARN -> FilterChipDefaults.filterChipColors(
         selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
         selectedLabelColor = MaterialTheme.colorScheme.onSecondaryContainer,

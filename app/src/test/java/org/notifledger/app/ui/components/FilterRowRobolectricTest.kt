@@ -20,12 +20,6 @@ import org.notifledger.app.model.FilterMode
 import org.notifledger.app.model.TransactionFilter
 import org.notifledger.app.ui.NotifLedgerTheme
 
-/**
- * The filter chip row: labels and mode state, the add affordance and its
- * limit, and the add dialog that turns a known account into a filter.
- * Tapping a chip only reports the index; the include -> exclude -> off cycle
- * lives in the caller (MainViewModel.cycleFilterMode).
- */
 @RunWith(AndroidJUnit4::class)
 class FilterRowRobolectricTest {
 
@@ -102,8 +96,6 @@ class FilterRowRobolectricTest {
         )
     }
 
-    // The add button and the dialog's confirm button share one string; only the
-    // dialog's button sits inside the dialog and has a click action.
     private fun clickDialogConfirm(label: String) {
         compose.onNode(hasText(label) and hasClickAction() and hasAnyAncestor(isDialog())).performClick()
     }

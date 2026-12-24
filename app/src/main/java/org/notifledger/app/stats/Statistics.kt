@@ -54,8 +54,8 @@ object Statistics {
         val totals = mutableMapOf<String, BigDecimal>()
         for (entry in matchingEntries(entries, accounts, days, today)) {
             for (posting in expenseLegs(entry, accounts, currency)) {
-                val category = category(posting.account)
-                totals[category] = (totals[category] ?: BigDecimal.ZERO) + posting.amount.toBigDecimal()
+                val label = categoryLabel(posting.account)
+                totals[label] = (totals[label] ?: BigDecimal.ZERO) + posting.amount.toBigDecimal()
             }
         }
         return totals
@@ -115,10 +115,9 @@ object Statistics {
     private fun isExpense(account: String): Boolean =
         account == "expenses" || account.startsWith("expenses:")
 
-    private fun category(account: String): String =
+    private fun categoryLabel(account: String): String =
         account.removePrefix("expenses:").substringBefore(":")
 
-    /** The account a category label groups: the inverse of [category]. */
     fun categoryAccount(label: String): String =
         if (label == "expenses") label else "expenses:$label"
 

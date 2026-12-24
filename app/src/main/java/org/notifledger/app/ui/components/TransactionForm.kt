@@ -43,18 +43,6 @@ import java.time.LocalDate
 import java.util.Locale
 import kotlin.math.abs
 
-/**
- * Reusable form for entering/editing a transaction.
- * Used by: QuickAdd screen, Edit dialog from main list.
- *
- * Features a dynamic list of postings. Currency is shared across all postings.
- *
- * @param payeeSuggestions list of existing payee names for autocomplete dropdown.
- * @param accountSuggestions list of existing account names for autocomplete dropdown.
- * @param defaultCurrency default currency to use when no currency is set on the initial.
- * @param defaultPaymentAccount quick-add mode: the money-side leg is editable in Show
- *   details and prefilled from Settings. When null all postings are edited directly.
- */
 @Composable
 fun TransactionForm(
     initial: Transaction,
@@ -115,10 +103,6 @@ fun TransactionForm(
     }
 }
 
-/**
- * All editable state of the form plus the derived values the UI and save path need.
- * Kept outside the composable so sections can share it without long parameter lists.
- */
 private class TransactionFormState(
     payeeState: MutableState<String>,
     dateState: MutableState<String>,

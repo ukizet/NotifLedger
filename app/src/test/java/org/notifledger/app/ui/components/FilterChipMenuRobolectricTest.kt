@@ -12,10 +12,6 @@ import org.notifledger.app.model.FilterMode
 import org.notifledger.app.model.TransactionFilter
 import org.notifledger.app.ui.NotifLedgerTheme
 
-/**
- * The Material 3 chip swallows long presses, so the per-filter menu opens from
- * the chip's trailing icon. This pins that affordance down.
- */
 @RunWith(AndroidJUnit4::class)
 class FilterChipMenuRobolectricTest {
 

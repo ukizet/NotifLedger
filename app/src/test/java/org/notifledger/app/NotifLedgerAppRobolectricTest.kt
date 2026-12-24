@@ -17,10 +17,6 @@ import org.notifledger.app.log.AppLogger
 import org.notifledger.app.settings.dataStore
 import java.io.File
 
-/**
- * The real [NotifLedgerApp] booted from the merged manifest: startup side
- * effects, the DataStore-backed settings, and the listener-facing getters.
- */
 @RunWith(AndroidJUnit4::class)
 class NotifLedgerAppRobolectricTest {
 
@@ -29,8 +25,6 @@ class NotifLedgerAppRobolectricTest {
     @Before
     fun setUp() {
         app = ApplicationProvider.getApplicationContext<NotifLedgerApp>()
-        // Context.dataStore caches one instance per process, so settings a
-        // previous test wrote would otherwise survive into this one.
         runBlocking { app.dataStore.edit { it.clear() } }
     }
 

@@ -22,10 +22,6 @@ import org.notifledger.app.testing.writeJournal
 import org.robolectric.Robolectric
 import java.time.LocalDate
 
-/**
- * The Test entry moved from the bottom bar into Settings, so the simulate path
- * is exercised through [SettingsViewModel] against the real application.
- */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
 class SettingsViewModelRobolectricTest {
@@ -52,7 +48,6 @@ class SettingsViewModelRobolectricTest {
     @Test
     fun `simulateNotification appends the parsed entry and reports what was written`() {
         runBlocking { app.settings.setJournalPath(JOURNAL_URI) }
-        // append reads before it writes, so the document has to exist already.
         app.contentResolver.writeJournal(InMemoryJournalProvider.URI, "")
         val viewModel = SettingsViewModel(app)
 
@@ -92,7 +87,6 @@ class SettingsViewModelRobolectricTest {
         assertEquals(SEEDED_JOURNAL, app.contentResolver.readJournal(InMemoryJournalProvider.URI))
     }
 
-    /** The settings DataStore is a singleton for the whole test JVM. */
     private fun resetSettings() {
         runBlocking {
             app.settings.setJournalPath("")

@@ -7,10 +7,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import org.notifledger.app.log.AppLogger
 import org.notifledger.app.log.LogEntry
 
-/** In-app log feed for the logs screen. */
 class LogsViewModel : ViewModel() {
 
-    /** Captured so we can unsubscribe in [onCleared] (AppLogger outlives the ViewModel). */
     private var logSubscription: ((List<LogEntry>) -> Unit)? = null
 
     val logEntries: StateFlow<List<LogEntry>>

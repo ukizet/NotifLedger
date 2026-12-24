@@ -18,11 +18,6 @@ import org.junit.runner.RunWith
 import org.notifledger.app.ui.NotifLedgerTheme
 import java.math.BigDecimal
 
-/**
- * The donut's touch behaviour: holding a slice names it in the middle of the
- * ring, releasing brings the total back, and a legend row reports the category
- * behind it so the caller can filter on it.
- */
 @RunWith(AndroidJUnit4::class)
 class DonutChartRobolectricTest {
 
@@ -85,7 +80,6 @@ class DonutChartRobolectricTest {
         assertEquals(slices[1], clicked)
     }
 
-    /** Presses the middle of the ring, which sits one stroke-width inside the dial's edge. */
     private fun pressRing(rightHandSide: Boolean) {
         val dial = compose.onNodeWithTag(DONUT_DIAL_TAG).fetchSemanticsNode()
         val radius = dial.size.height / 2f - with(compose.density) { RING_STROKE.toPx() } / 2f
@@ -111,7 +105,6 @@ class DonutChartRobolectricTest {
     }
 
     private companion object {
-        /** Mirrors the stroke the dial is drawn with. */
         val RING_STROKE = 28.dp
     }
 }

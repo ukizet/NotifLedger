@@ -21,7 +21,6 @@ import org.notifledger.app.model.CategorizationRule
 import org.notifledger.app.parser.RuleIO
 import java.io.File
 
-/** The pane's list is curated: categories are added, given an icon, and removed. */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
 class CategoryIconsViewModelRobolectricTest {

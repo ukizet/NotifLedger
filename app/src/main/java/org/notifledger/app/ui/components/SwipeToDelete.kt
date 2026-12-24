@@ -24,10 +24,6 @@ import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Trash2
 import org.notifledger.app.R
 
-/**
- * Swipe a row right to delete it, using the Material 3 dismiss box. A leftward
- * drag is disabled: deleting is the only swipe action on a transaction.
- */
 @Composable
 fun SwipeToDelete(
     onDelete: () -> Unit,
@@ -35,29 +31,14 @@ fun SwipeToDelete(
     enabled: Boolean = true,
     content: @Composable RowScope.() -> Unit,
 ) {
-    // Not rememberSaveable: a LazyColumn restores the dismissed swipe state when
-    // an undo re-adds the row under the same key, which would delete it again.
-    val positionalThreshold = SwipeToDismissBoxDefaults.positionalThreshold
-    val state = remember {
-        SwipeToDismissBoxState(
-            initialValue = SwipeToDismissBoxValue.Settled,
-            positionalThreshold = positionalThreshold,
-        )
-    }
-    // The background fills the dismiss box, but the card inside it does not, so
-    // it has to stay invisible until a dismissal is actually under way.
+    val state = rememberSwipeToDeleteState()
+    val isDismissing = state.targetValue != SwipeToDismissBoxValue.Settled
     val backgroundAlpha = animateFloatAsState(
-        targetValue = if (state.targetValue == SwipeToDismissBoxValue.Settled) 0f else 1f,
+        targetValue = if (isDismissing) 1f else 0f,
         label = "swipeBackgroundAlpha",
     ).value
 
-    // confirmValueChange is consulted repeatedly while a drag settles, so the
-    // delete is keyed off the settled value instead: one call per swipe.
-    LaunchedEffect(state.settledValue) {
-        if (state.settledValue == SwipeToDismissBoxValue.StartToEnd) {
-            onDelete()
-        }
-    }
+    DeleteAfterSwipeSettles(state, onDelete)
 
     SwipeToDismissBox(
         state = state,
@@ -82,4 +63,22 @@ fun SwipeToDelete(
         modifier = modifier,
         content = content,
     )
+}
+
+@Composable
+private fun rememberSwipeToDeleteState(): SwipeToDismissBoxState {
+    val positionalThreshold = SwipeToDismissBoxDefaults.positionalThreshold
+    return remember {
+        SwipeToDismissBoxState(
+            initialValue = SwipeToDismissBoxValue.Settled,
+            positionalThreshold = positionalThreshold,
+        )
+    }
+}
+
+@Composable
+private fun DeleteAfterSwipeSettles(state: SwipeToDismissBoxState, onDelete: () -> Unit) {
+    LaunchedEffect(state.settledValue) {
+        if (state.settledValue == SwipeToDismissBoxValue.StartToEnd) onDelete()
+    }
 }

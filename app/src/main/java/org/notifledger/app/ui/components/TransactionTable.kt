@@ -69,16 +69,10 @@ private fun columnWidth(column: SortColumn): Dp = when (column) {
     SortColumn.Currency -> currencyWidth
 }
 
-/** The sortable columns plus the icon and delete gutters; header, dividers, and rows all use it. */
 private val tableWidth: Dp = SortColumn.entries
     .map { columnWidth(it) }
     .fold(iconWidth + deleteWidth) { total, width -> total + width }
 
-/**
- * Column view of the journal: one row per transaction, one sortable header per
- * column. A table wider than the screen scrolls sideways as a single unit, so
- * the header always stays lined up with its cells.
- */
 @Composable
 fun TransactionTable(
     entries: List<JournalEntry>,
@@ -151,7 +145,6 @@ private fun columnLabel(column: SortColumn): Int = when (column) {
     SortColumn.Currency -> R.string.column_currency
 }
 
-/** A tappable column heading; tapping sorts by that column, tapping again flips direction. */
 @Composable
 private fun HeaderCell(
     column: SortColumn,
@@ -277,7 +270,6 @@ private fun TransactionTableRow(
     }
 }
 
-/** One text cell; the row's selection colour is painted by [TableCellBox]. */
 @Composable
 private fun TableCell(
     text: String,
@@ -302,7 +294,6 @@ private fun TableCell(
     }
 }
 
-/** The cell surface: fixed width, selection background, shared padding. */
 @Composable
 private fun TableCellBox(
     width: Dp,

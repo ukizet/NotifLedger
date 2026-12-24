@@ -8,11 +8,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.pointerInput
 
-/**
- * Reports where a finger is while it is down, following it as it slides, and
- * null when it lifts — the look-up-a-point gesture both charts share. The
- * pointer events stay unconsumed, so the pager still swipes over a chart.
- */
 @Composable
 internal fun Modifier.pressPositions(onPosition: (Offset?) -> Unit): Modifier {
     val report = rememberUpdatedState(onPosition)

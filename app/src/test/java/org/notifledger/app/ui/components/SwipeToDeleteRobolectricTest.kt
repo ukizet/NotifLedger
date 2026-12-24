@@ -25,12 +25,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.notifledger.app.ui.NotifLedgerTheme
 
-/**
- * The swipe gesture itself, now the Material 3 dismiss box: a rightward drag
- * past half the row deletes, a short rightward drag or a leftward drag does
- * not, and a disabled swipe ignores the gesture. The tag comes from the test,
- * not the component.
- */
 @RunWith(AndroidJUnit4::class)
 class SwipeToDeleteRobolectricTest {
 
@@ -52,9 +46,6 @@ class SwipeToDeleteRobolectricTest {
     fun `a slow drag below the delete threshold does not delete`() {
         renderSwipe()
 
-        // A flick may dismiss on velocity alone, so this drag pauses before the
-        // lift: the velocity tracker then reads zero and only the positional
-        // threshold can decide the outcome.
         swipe {
             down(Offset(width * 0.02f, centerY))
             moveTo(Offset(width * 0.4f, centerY))

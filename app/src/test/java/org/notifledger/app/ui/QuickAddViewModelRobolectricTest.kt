@@ -28,10 +28,6 @@ import org.notifledger.app.testing.readJournal
 import org.notifledger.app.testing.writeJournal
 import org.robolectric.Robolectric
 
-/**
- * [QuickAddViewModel] against the real application: settings defaults, the
- * manual write through the content resolver, and journal-backed suggestions.
- */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
 class QuickAddViewModelRobolectricTest {
@@ -40,7 +36,6 @@ class QuickAddViewModelRobolectricTest {
 
     @Before
     fun setUp() {
-        // viewModelScope runs on Dispatchers.Main.immediate.
         Dispatchers.setMain(UnconfinedTestDispatcher())
         app = ApplicationProvider.getApplicationContext<NotifLedgerApp>()
         Robolectric.setupContentProvider(
@@ -77,7 +72,6 @@ class QuickAddViewModelRobolectricTest {
     @Test
     fun `addTransaction writes the entry and reports Saved`() {
         runBlocking { app.settings.setJournalPath(JOURNAL_URI) }
-        // append reads before it writes, so the document has to exist already.
         app.contentResolver.writeJournal(InMemoryJournalProvider.URI, "")
         val viewModel = QuickAddViewModel(app)
 
@@ -124,10 +118,6 @@ class QuickAddViewModelRobolectricTest {
         }
     }
 
-    /**
-     * addTransaction writes on app.writeScope, not viewModelScope, so the test
-     * waits for that job before asserting the negative outcome.
-     */
     private fun awaitWrites() {
         runBlocking {
             val writeJob = checkNotNull(app.writeScope.coroutineContext[Job])
@@ -135,10 +125,6 @@ class QuickAddViewModelRobolectricTest {
         }
     }
 
-    /**
-     * The settings DataStore is a singleton for the whole test JVM, so values
-     * written by one test would otherwise leak into the next one.
-     */
     private fun resetSettings() {
         runBlocking {
             app.settings.setJournalPath("")

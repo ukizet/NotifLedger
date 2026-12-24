@@ -14,13 +14,6 @@ import org.notifledger.app.model.FilterMode
 import org.notifledger.app.model.TransactionFilter
 import org.notifledger.app.testing.arbYamlHostileText
 
-/**
- * Properties of the filter file.
- *
- * Filters are user-typed text stored as YAML, so any string that survives YAML
- * quoting has to come back as the same string in the same order — a dropped
- * filter changes which entries the main list hides.
- */
 class FilterIOPropertyTest {
 
     @get:Rule

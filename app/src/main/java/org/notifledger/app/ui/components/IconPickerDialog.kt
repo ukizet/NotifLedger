@@ -42,10 +42,6 @@ private val gridHeight = 320.dp
 private val choiceIconSize = 24.dp
 private const val gridColumns = 4
 
-/**
- * The whole Lucide catalogue as a searchable grid. Picking an icon returns its
- * id; picking "Default" returns null so the account inherits its parent's icon.
- */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun IconPickerDialog(
@@ -103,7 +99,6 @@ fun IconPickerDialog(
     )
 }
 
-/** Icon over name: the picture is what the user picks, the name is the caption. */
 @Composable
 private fun IconChoice(
     iconId: String?,

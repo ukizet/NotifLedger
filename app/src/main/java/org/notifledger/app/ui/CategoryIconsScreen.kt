@@ -37,7 +37,6 @@ import org.notifledger.app.ui.components.CategoryIcon
 import org.notifledger.app.ui.components.IconPickerDialog
 import org.notifledger.app.ui.components.NotifLedgerTopAppBar
 
-/** The pane: the categories the user added, each with the icon they chose. */
 @Composable
 fun CategoryIconsScreen(
     viewModel: CategoryIconsViewModel,

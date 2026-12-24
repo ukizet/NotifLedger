@@ -12,7 +12,6 @@ import org.notifledger.app.R
 import org.notifledger.app.model.SortOrder
 import org.notifledger.app.ui.components.DropdownChip
 
-/** The sort-order chip above the journal list; its label is the active order. */
 @Composable
 internal fun SortControl(
     sortOrder: SortOrder,

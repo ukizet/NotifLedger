@@ -12,12 +12,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/**
- * Properties of the settings codecs.
- *
- * These strings are the whole stored form of two settings, so a lossy decode
- * silently forgets a source or resets a page size instead of failing loudly.
- */
 class SettingsCodecsPropertyTest {
 
     @Test
@@ -63,22 +57,11 @@ class SettingsCodecsPropertyTest {
         }
     }
 
-    /**
-     * The format's precondition: a stored source is non-blank, trimmed and
-     * comma-free. "," separates sources and the decoder trims and drops blanks,
-     * so a source outside that domain cannot come back unchanged — which is why
-     * the round-trip property above only claims it.
-     */
     private val arbSource: Arb<String> =
         Arb.bind(Arb.string(1, 12), Arb.string(1, 12)) { name, domain ->
             "$name.$domain".replace(",", "").trim()
         }
 
-    /**
-     * The icon format's precondition: neither side may contain the tab or
-     * newline that separate entries, so a value outside that domain cannot
-     * come back unchanged — which is why the round-trip property claims it.
-     */
     private val arbAccount: Arb<String> =
         Arb.bind(Arb.string(1, 8), Arb.string(1, 8)) { head, tail ->
             "expenses:$head:$tail".replace("\t", "").replace("\n", "")

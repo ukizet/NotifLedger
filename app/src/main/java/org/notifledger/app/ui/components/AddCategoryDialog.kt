@@ -28,7 +28,6 @@ import org.notifledger.app.R
 
 private val listHeight = 320.dp
 
-/** Picks a known category or adds a new account the user types. */
 @Composable
 fun AddCategoryDialog(
     categories: List<String>,

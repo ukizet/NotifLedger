@@ -11,7 +11,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** The list footer: the page-size chip sits beside the pager. */
 @RunWith(AndroidJUnit4::class)
 class MainTransactionFooterRobolectricTest {
 

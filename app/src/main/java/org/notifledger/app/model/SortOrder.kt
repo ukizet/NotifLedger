@@ -1,13 +1,7 @@
 package org.notifledger.app.model
 
-/** Which direction a sort order walks through its column. */
 enum class SortDirection { Ascending, Descending }
 
-/**
- * A column of the transaction table, which is the same thing as a sortable
- * field. Amounts read the first posting's amount, text columns compare
- * case-insensitively.
- */
 enum class SortColumn(val isAmount: Boolean = false) {
     Date,
     Payee,
@@ -16,12 +10,6 @@ enum class SortColumn(val isAmount: Boolean = false) {
     Currency,
 }
 
-/**
- * A sort order for the main screen: one direction of one [SortColumn]. Which
- * orders a column has, and which of them is ascending-first, lives in
- * [EntrySorting] as compile-checked tables rather than as cross-references
- * between enum entries.
- */
 enum class SortOrder(
     val column: SortColumn,
     val direction: SortDirection,

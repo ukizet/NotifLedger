@@ -2,12 +2,9 @@ package org.notifledger.app.log
 
 import java.io.File
 
-/**
- * A single entry in the in-memory log buffer.
- */
 data class LogEntry(
-    val sequence: Long,         // monotonic id, unique within the process
-    val timestamp: String,      // ISO-8601 local date-time
+    val sequence: Long,
+    val timestamp: String,
     val level: LogLevel,
     val tag: String,
     val message: String,
@@ -15,16 +12,10 @@ data class LogEntry(
 
 enum class LogLevel { INFO, WARN, ERROR }
 
-/**
- * Central in-memory ring buffer for app logs.
- *
- * Thread-safe. Capped at [MAX_ENTRIES]; oldest entries drop off.
- * Listener callbacks are invoked *outside* the monitor so a slow listener
- * can't stall other log calls.
- */
 object AppLogger {
 
     private const val MAX_ENTRIES = 500
+    private const val MAX_LOG_FILE_BYTES = 1_000_000
 
     private val _entries = mutableListOf<LogEntry>()
     private val listeners = mutableListOf<(List<LogEntry>) -> Unit>()
@@ -33,31 +24,27 @@ object AppLogger {
     private val lock = Any()
     private val fileLock = Any()
 
-    /** Snapshot of current entries. */
     fun entries(): List<LogEntry> = synchronized(lock) { _entries.toList() }
 
-    /**
-     * Attach (or detach, with null) a file sink. Rotates once to "<name>.1" if the
-     * existing file already exceeds ~1 MB.
-     */
     fun initLogFile(file: File?) {
         synchronized(lock) { logFile = file }
         if (file == null) return
+        tryRotateLogFileIfLarge(file)
+    }
+
+    private fun tryRotateLogFileIfLarge(file: File) {
         synchronized(fileLock) {
-            // ponytail: rotation is best-effort — a disk error must not crash app startup.
             runCatching {
-                if (file.length() > 1_000_000) {
+                if (file.length() > MAX_LOG_FILE_BYTES) {
                     file.copyTo(File(file.parentFile, "${file.name}.1"), overwrite = true)
-                    file.writeText("")
+                    tryOverwriteLogFile(file, "")
                 }
             }
         }
     }
 
-    /** Current file sink, or null when detached. */
     fun logFile(): File? = synchronized(lock) { logFile }
 
-    /** Subscribe to every change. The callback receives a snapshot. */
     fun subscribe(onChange: (List<LogEntry>) -> Unit) {
         val snapshot = synchronized(lock) {
             listeners.add(onChange)
@@ -83,7 +70,7 @@ object AppLogger {
         }
         notifyListeners(snapshot)
         if (file != null) {
-            synchronized(fileLock) { runCatching { file.writeText("") } }
+            tryOverwriteLogFile(file, "")
         }
     }
 
@@ -101,16 +88,21 @@ object AppLogger {
 
     private fun writeToFile(line: String) {
         val file = synchronized(lock) { logFile } ?: return
+        tryAppendToLogFile(file, line)
+    }
+
+    private fun tryOverwriteLogFile(file: File, text: String) {
+        synchronized(fileLock) { runCatching { file.writeText(text) } }
+    }
+
+    private fun tryAppendToLogFile(file: File, text: String) {
         synchronized(fileLock) {
-            // ponytail: best-effort sink — a failed write (full disk, revoked path) drops
-            // one log line instead of crashing the app. Revisit if durable logs are needed.
-            runCatching { file.appendText(line) }
+            runCatching { file.appendText(text) }
         }
     }
 
     private fun notifyListeners(snapshot: List<LogEntry>) {
-        // Iterate a copy so a callback adding/removing a listener doesn't CME us.
-        val toNotify = synchronized(lock) { listeners.toList() }
-        for (l in toNotify) l(snapshot)
+        val listenersSnapshot = synchronized(lock) { listeners.toList() }
+        for (listener in listenersSnapshot) listener(snapshot)
     }
 }

@@ -19,12 +19,6 @@ import org.notifledger.app.settings.SettingsManager
 import org.notifledger.app.settings.dataStore
 import org.notifledger.app.testing.GrantNotificationPermissionRule
 
-/**
- * The two Android services the app leans on but cannot fake on the JVM:
- * DataStore Preferences and the NotificationManager. Both are exercised
- * through the app's real instances, and every value this test changes is put
- * back afterwards — it runs against the developer's own installed app.
- */
 @RunWith(AndroidJUnit4::class)
 class SettingsAndNotificationInstrumentedTest {
 

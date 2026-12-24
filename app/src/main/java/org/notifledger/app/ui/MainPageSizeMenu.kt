@@ -18,13 +18,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import org.notifledger.app.R
 import org.notifledger.app.ui.components.DropdownChip
 
-/** Page sizes the size menu offers; every other size goes through the dialog. */
 private val pageSizePresets = listOf(10, 20, 50, 100)
 
-/**
- * The page-size chip beside the pager. Only the number fits on the chip, so
- * the menu spells the choices out.
- */
 @Composable
 internal fun PageSizeMenu(
     pageLimit: Int,

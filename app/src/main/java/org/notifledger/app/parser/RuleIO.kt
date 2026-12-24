@@ -5,16 +5,10 @@ import org.notifledger.app.model.CategorizationRule
 import org.yaml.snakeyaml.Yaml
 import java.io.File
 
-/**
- * Reads and writes categorization rules as YAML files.
- */
 object RuleIO {
 
     private val yaml = Yaml()
 
-    /**
-     * Load categorization rules from a single YAML file.
-     */
     fun loadCategorizationRules(rulesDir: File): List<CategorizationRule> {
         val file = File(rulesDir, "categorization.yaml")
         if (!file.exists()) return emptyList()

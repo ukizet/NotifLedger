@@ -14,13 +14,6 @@ import org.junit.runner.RunWith
 import org.notifledger.app.R
 import org.notifledger.app.ui.NotifLedgerTheme
 
-/**
- * The first-run checklist. A done item and an open item differ only by their
- * leading icon (Lucide.Check in primary vs Lucide.Circle in onSurfaceVariant),
- * and both icons have no contentDescription, so the done state has no
- * semantics surface. What a semantics test can see is pinned here: labels,
- * taps, and the whole card vanishing once every item is done.
- */
 @RunWith(AndroidJUnit4::class)
 class OnboardingChecklistRobolectricTest {
 

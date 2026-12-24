@@ -12,22 +12,13 @@ import org.notifledger.app.MainActivity
 import org.notifledger.app.R
 import org.notifledger.app.log.AppLogger
 
-/**
- * Helper for showing/hiding a persistent notification that indicates the
- * notification listener service is active.
- */
 object NotificationHelper {
 
     private const val CHANNEL_ID = "notifledger_listener"
     private const val LISTENER_NOTIFICATION_ID = 9001
 
-    /** Full component name of our [NotifListener]. */
-    private const val LISTENER_COMPONENT = ".notification.NotifListener"
+    private const val LISTENER_COMPONENT_SUFFIX = ".notification.NotifListener"
 
-    /** Whether [NotifListener] has been granted notification listener access.
-     *
-     * Reads the system setting and checks for our component.
-     */
     fun isListenerEnabled(context: Context): Boolean {
         val raw = try {
             Settings.Secure.getString(
@@ -38,24 +29,18 @@ object NotificationHelper {
             AppLogger.warn("Notif", "Failed to read enabled notification listeners: ${e.message}")
             ""
         }
-        return isComponentInListeners(raw, context.packageName, LISTENER_COMPONENT)
+        return isComponentInListeners(raw, context.packageName, LISTENER_COMPONENT_SUFFIX)
     }
 
-    /**
-     * Pure function: checks whether [component] (fully qualified or ".relative")
-     * appears in the colon-separated [enabledListeners] string.
-     *
-     * Public for testing.
-     */
     internal fun isComponentInListeners(
         enabledListeners: String,
         packageName: String,
         component: String,
     ): Boolean {
         if (enabledListeners.isBlank()) return false
-        val fullName = if (component.startsWith(".")) "$packageName$component" else component
-        val systemEntry = "$packageName/$fullName"
-        return enabledListeners.split(":").any { it.trim() == systemEntry }
+        val fullComponentName = if (component.startsWith(".")) "$packageName$component" else component
+        val packageComponentEntry = "$packageName/$fullComponentName"
+        return enabledListeners.split(":").any { it.trim() == packageComponentEntry }
     }
 
     fun showListeningNotification(context: Context) {

@@ -17,11 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import org.notifledger.app.R
 
-/**
- * Account text field with dropdown suggestions from existing accounts.
- *
- * As the user types, the dropdown filters accounts that contain the typed text.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AccountField(

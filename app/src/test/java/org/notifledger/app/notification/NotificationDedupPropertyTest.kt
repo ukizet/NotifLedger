@@ -15,13 +15,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/**
- * Properties of the dedup window.
- *
- * It is the only thing standing between a reconnect (or a catch-up scan) and a
- * duplicated journal entry, so the state has to be a set of ids with a strict
- * "newest maxEntries" bound, and adding a known id has to be a no-op.
- */
 class NotificationDedupPropertyTest {
 
     private val arbMaxEntries: Arb<Int> = Arb.of(1, 2, 3, 5, NotificationDedup.MAX_ENTRIES)
@@ -80,10 +73,8 @@ class NotificationDedupPropertyTest {
         assertFalse("the oldest id survived the cap", ids.first() in kept)
     }
 
-    /** One id per line, with the padding and blank lines the decoder is expected to tolerate. */
     private fun idsIn(raw: String): List<String> = raw.lines().map { it.trim() }.filter { it.isNotEmpty() }
 
-    /** A notification id is `postTime|key`; a key never spans lines, so one id is one line. */
     private val arbId: Arb<String> =
         Arb.bind(Arb.long(0, 9_999_999), Arb.string(0, 8)) { postTime, key ->
             NotificationDedup.notificationId(postTime, key.filter { it.isLetterOrDigit() })

@@ -22,12 +22,6 @@ import org.notifledger.app.testing.InMemoryJournalProvider
 import org.notifledger.app.testing.readJournal
 import org.notifledger.app.testing.writeJournal
 
-/**
- * The manual-entry journey end to end: the form writes through the real
- * repository into the journal document, and the main list shows the result.
- * This is the one test that would catch a break between the UI, the writer and
- * the reader, so it is deliberately allowed to be slow.
- */
 @RunWith(AndroidJUnit4::class)
 class QuickAddEndToEndTest {
 
@@ -53,8 +47,6 @@ class QuickAddEndToEndTest {
         ActivityScenario.launch(MainActivity::class.java).use {
             compose.onNodeWithContentDescription("Quick add").performClick()
 
-            // The posting amount is the only "Amount" field while the details stay
-            // collapsed; the payee field only exists once they are expanded.
             compose.onNodeWithText("Amount").performTextInput("184.50")
             compose.onNodeWithText("Show details").performClick()
             compose.onNodeWithText("Payee").performTextInput("Rema 1000")

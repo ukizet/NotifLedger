@@ -113,7 +113,6 @@ class ParserEngineTest {
         assertEquals("EUR", result.postings[1].currency)
     }
 
-    // ── Real-world notification formats ─────────────────────────────────────
 
     @Test
     fun `vipps notification with amount and recipient`() {
@@ -261,7 +260,6 @@ class ParserEngineTest {
             expenseAccount = "expenses:unknown",
             moneyAccount = "assets:bank:checking",
         )
-        // The regex finds "250" since it starts with \d, not "-"
         assertNotNull(result)
         assertEquals("250", result!!.postings[0].amount)
     }
@@ -388,7 +386,6 @@ class ParserEngineTest {
         )
         assertNotNull(result)
         assertEquals("Coinbase", result!!.payee)
-        // First number found is "50.00" (USDC amount)
         assertEquals("50.00", result.postings[0].amount)
     }
 
@@ -513,7 +510,6 @@ class ParserEngineTest {
         assertEquals("250", result!!.postings[0].amount)
     }
 
-    // ── Card masks, dates, and currency adjacency ───────────────────────────
 
     @Test
     fun `card mask number is skipped, amount next to kr wins`() {
@@ -633,7 +629,6 @@ class ParserEngineTest {
         assertEquals("184.50", result!!.postings[0].amount)
     }
 
-    // ── Numbers sharing one regex run must not be concatenated ──────────────
 
     @Test
     fun `card mask without asterisk does not merge with the amount`() {

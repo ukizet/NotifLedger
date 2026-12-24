@@ -8,10 +8,6 @@ import org.junit.Test
 import java.io.File
 import java.nio.file.Files
 
-/**
- * AppLogger is a global singleton shared across the JVM test run, so every test
- * detaches the sink and clears the buffer afterwards.
- */
 class AppLoggerFileTest {
 
     private val dir = Files.createTempDirectory("notifledger-log-test").toFile()

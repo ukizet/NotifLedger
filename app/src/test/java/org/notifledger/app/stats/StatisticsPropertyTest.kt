@@ -19,22 +19,12 @@ import org.notifledger.app.testing.arbCurrency
 import java.math.BigDecimal
 import java.time.LocalDate
 
-/**
- * Properties of the statistics screen.
- *
- * Everything it shows is a view of the same postings: the category totals, the
- * period totals and the transaction count must therefore agree with a plain
- * sum over the journal and with each other. The window's `today` is always
- * passed in, so nothing here depends on the day the suite runs.
- */
 class StatisticsPropertyTest {
 
     private val today = LocalDate.of(2026, 10, 18)
 
-    /** Dates on both sides of the window, so the in-range and out-of-range branches both run. */
     private val arbStatsDate: Arb<String> = Arb.int(-40, 40).map { today.plusDays(it.toLong()).toString() }
 
-    /** The window widths that pick each bucket size: days, ISO weeks, months. */
     private val arbDays: Arb<Int> = Arb.of(1, 7, 30, 31, 32, 60, 90, 180, 181, 365)
 
     @Test
@@ -56,8 +46,6 @@ class StatisticsPropertyTest {
     fun `the category and period views add up to the same total`() {
         runBlocking {
             checkAll(arbSpendEntries, arbDays, arbCurrency) { entries, days, currency ->
-                // The list drops non-positive categories while a period total is net, so the two
-                // sums only agree while spend is non-negative; a refund would explain the gap.
                 val byCategory = Statistics.spendingByCategory(entries, emptySet(), days, today, currency)
                     .fold(BigDecimal.ZERO) { sum, total -> sum + total.total }
                 val byPeriod = Statistics.spendingByPeriod(entries, emptySet(), days, today, currency)
@@ -106,7 +94,6 @@ class StatisticsPropertyTest {
         }
     }
 
-    /** Asserts the screen agrees with the reference category by category, for one currency. */
     private fun assertCategoryTotalsMatch(entries: List<JournalEntry>, days: Int, currency: String) {
         val expected = referenceTotals(entries, days, currency).filterValues { it > BigDecimal.ZERO }
         val actual = Statistics.spendingByCategory(entries, emptySet(), days, today, currency)
@@ -117,7 +104,6 @@ class StatisticsPropertyTest {
         }
     }
 
-    /** An independent walk over the expense postings in the window, grouped by first account segment. */
     private fun referenceTotals(entries: List<JournalEntry>, days: Int, currency: String): Map<String, BigDecimal> {
         val totals = mutableMapOf<String, BigDecimal>()
         entries.filter { isInWindow(it.date, days) }.forEach { entry ->
@@ -140,7 +126,6 @@ class StatisticsPropertyTest {
     private fun isExpense(account: String): Boolean =
         account == "expenses" || account.startsWith("expenses:")
 
-    // Blank first postings (auto-balanced), zeros and refunds all have to be summed correctly.
     private val arbStatsAmount: Arb<String> =
         Arb.bind(arbCanonicalAmount, Arb.boolean(), Arb.int(0, 5)) { amount, isNegative, variant ->
             when {
@@ -151,7 +136,6 @@ class StatisticsPropertyTest {
             }
         }
 
-    /** Non-negative spend, the only case where the two views total the same (see the sum property). */
     private val arbSpendAmount: Arb<String> =
         Arb.bind(arbCanonicalAmount, Arb.int(0, 4)) { amount, variant ->
             if (variant == 0) "" else amount
@@ -174,7 +158,6 @@ class StatisticsPropertyTest {
         "liabilities:card",
     )
 
-    /** Spellings that must not be read as "NOK": the currency filter is exact. */
     private val nearMissCurrencies = listOf("", "nok", "NOK ", " NOK", "Nok", "NOKX")
 
     private val arbAnyEntries: Arb<List<JournalEntry>> =

@@ -8,15 +8,6 @@ import android.os.ParcelFileDescriptor
 import java.io.File
 import java.io.FileNotFoundException
 
-/**
- * Serves one journal file over content:// so the app's real ContentResolver
- * path can be exercised without a Storage Access Framework document picker.
- *
- * Shared by the Robolectric tests and the instrumented tests: both source sets
- * include src/sharedTest/java. The file lives in the provider's own filesDir,
- * so a write through the resolver is what the next reader sees, in this
- * process or another.
- */
 class InMemoryJournalProvider : ContentProvider() {
 
     override fun onCreate(): Boolean = true

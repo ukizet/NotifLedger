@@ -22,7 +22,6 @@ import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import org.notifledger.app.R
 
-/** Paste a notification, run it through the parser and append it; shows the result. */
 @Composable
 fun SimulateNotificationDialog(
     onSimulate: suspend (String, String) -> String,

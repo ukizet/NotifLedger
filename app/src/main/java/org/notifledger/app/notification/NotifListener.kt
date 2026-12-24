@@ -12,12 +12,6 @@ import kotlinx.coroutines.launch
 import org.notifledger.app.NotifLedgerApp
 import org.notifledger.app.log.AppLogger
 
-/**
- * Listens for notifications from user-selected banking/payment apps.
- *
- * Uses title as payee, prefers the number next to a currency marker as
- * amount, then writes to journal.
- */
 class NotifListener : NotificationListenerService() {
 
     private val channel = Channel<StatusBarNotification>(Channel.UNLIMITED)
@@ -26,17 +20,15 @@ class NotifListener : NotificationListenerService() {
     override fun onCreate() {
         super.onCreate()
         scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-        // The single consumer both keeps the main looper free and serializes
-        // dedup reads and persists.
-        scope.launch {
-            for (sbn in channel) {
-                try {
-                    handleNotification(sbn)
-                } catch (e: Exception) {
-                    // One malformed notification must not kill the only consumer — a dead
-                    // consumer means silent capture loss and unbounded queue growth.
-                    AppLogger.error("Notif", "Handling failed for ${sbn.packageName}: ${e.message}")
-                }
+        scope.launch { consumeNotifications() }
+    }
+
+    private suspend fun consumeNotifications() {
+        for (sbn in channel) {
+            try {
+                handleNotification(sbn)
+            } catch (e: Exception) {
+                AppLogger.error("Notif", "Handling failed for ${sbn.packageName}: ${e.message}")
             }
         }
     }
@@ -51,8 +43,6 @@ class NotifListener : NotificationListenerService() {
         val app = application as? NotifLedgerApp ?: return
 
         val allowedPackages = app.getAllowedNotificationPackages()
-        // Disallowed notifications are not recorded, so allowlisting an app later
-        // can still capture what is currently in the shade.
         if (!NotificationHandler.shouldProcess(sbn.packageName, allowedPackages)) return
 
         val journalUri = app.getJournalUri()
@@ -61,18 +51,12 @@ class NotifListener : NotificationListenerService() {
             return
         }
 
-        // The single-consumer worker serializes this read and the persist below,
-        // so they cannot interleave with each other.
         val updatedRaw = NotificationDedup.add(
             app.getProcessedNotificationIds(),
             NotificationDedup.notificationId(sbn.postTime, sbn.key),
         ) ?: return
 
-        // android.title/android.text are CharSequence extras; getString() returns
-        // null for a SpannableString and the notification would be dropped.
-        val extras = sbn.notification.extras
-        val title = extras.getCharSequence(EXTRA_TITLE)?.toString() ?: return
-        val text = extras.getCharSequence(EXTRA_TEXT)?.toString() ?: ""
+        val (title, text) = readTitleAndText(sbn) ?: return
 
         val defaultAccount = app.getDefaultAccount()
         val defaultCurrency = app.getDefaultCurrency()
@@ -86,8 +70,6 @@ class NotifListener : NotificationListenerService() {
             rules = rules,
         )
 
-        // Title (payee) and amount are retained in the journal; the raw body text is not,
-        // per design §4.1, so we never log the body.
         AppLogger.info("Notif", "Notification from ${sbn.packageName}")
 
         if (!app.journalRepository.appendRaw(journalUri.toString(), tx)) {
@@ -105,6 +87,13 @@ class NotifListener : NotificationListenerService() {
         }
     }
 
+    private fun readTitleAndText(sbn: StatusBarNotification): Pair<String, String>? {
+        val extras = sbn.notification.extras
+        val title = extras.getCharSequence(EXTRA_TITLE)?.toString() ?: return null
+        val text = extras.getCharSequence(EXTRA_TEXT)?.toString() ?: ""
+        return title to text
+    }
+
     override fun onListenerConnected() {
         Log.d(TAG, "Notification listener connected")
         AppLogger.info("Notif", "Notification listener connected")
@@ -112,8 +101,6 @@ class NotifListener : NotificationListenerService() {
         scanActiveNotifications()
     }
 
-    // Catches up on notifications posted while the app wasn't running; only
-    // notifications still in the shade are available.
     private fun scanActiveNotifications() {
         val active = try {
             activeNotifications

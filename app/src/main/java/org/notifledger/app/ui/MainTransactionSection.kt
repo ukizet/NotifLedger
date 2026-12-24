@@ -235,7 +235,6 @@ private fun TransactionList(
     }
 }
 
-/** Undo and redo for journal writes; each is disabled when it has nowhere to go. */
 @Composable
 private fun UndoRedoButtons(
     canUndo: Boolean,
@@ -251,7 +250,6 @@ private fun UndoRedoButtons(
     }
 }
 
-/** The list footer: how many entries a page holds, then the pager itself. */
 @Composable
 internal fun TransactionFooter(
     page: Int,

@@ -8,12 +8,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import org.notifledger.app.NotifLedgerApp
 
-/**
- * In-memory view of the parsed journal, shared by the per-screen ViewModels.
- *
- * Not a stale cache: [refresh] re-reads the journal file (the source of
- * truth), and [apply] only publishes entries a successful write already parsed.
- */
 class JournalSession(private val app: NotifLedgerApp) {
 
     private val _entries = MutableStateFlow<List<JournalEntry>>(emptyList())
@@ -22,7 +16,6 @@ class JournalSession(private val app: NotifLedgerApp) {
     private val _isLoading = MutableStateFlow(true)
     val isLoading: StateFlow<Boolean> = _isLoading.asStateFlow()
 
-    /** Re-read the journal from the configured path. False when the read failed. */
     suspend fun refresh(): Boolean {
         val path = app.settings.journalPath.first()
         if (path.isBlank()) {
@@ -40,7 +33,6 @@ class JournalSession(private val app: NotifLedgerApp) {
         return true
     }
 
-    /** Publish entries a successful repository write already parsed. */
     fun apply(entries: List<JournalEntry>) {
         _entries.value = entries
     }

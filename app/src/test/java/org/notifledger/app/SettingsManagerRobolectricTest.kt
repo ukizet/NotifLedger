@@ -12,11 +12,6 @@ import org.junit.runner.RunWith
 import org.notifledger.app.settings.SettingsManager
 import org.notifledger.app.settings.dataStore
 
-/**
- * [SettingsManager] on the app's real DataStore, not a hand-built one: the
- * defaults and the set-then-read round trips go through the same instance
- * [NotifLedgerApp] wires up.
- */
 @RunWith(AndroidJUnit4::class)
 class SettingsManagerRobolectricTest {
 
@@ -26,8 +21,6 @@ class SettingsManagerRobolectricTest {
     @Before
     fun setUp() {
         app = ApplicationProvider.getApplicationContext<NotifLedgerApp>()
-        // preferencesDataStore caches one instance per process, so values
-        // written by an earlier test would otherwise leak into this one.
         clearStoredSettings()
         settings = SettingsManager(app.dataStore)
     }

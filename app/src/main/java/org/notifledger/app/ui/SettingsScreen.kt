@@ -269,7 +269,6 @@ private fun JournalFileCard(journalPath: String, onSelectFile: () -> Unit) {
     }
 }
 
-/** A settings entry: opens a screen, or runs an action when [showChevron] is false. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SettingsCard(
@@ -302,7 +301,6 @@ private fun SettingsCard(
     }
 }
 
-/** Journal list or sortable table — one switch, because there are only two views. */
 @Composable
 private fun DisplayModeSettingRow(mode: DisplayMode, onModeChange: (DisplayMode) -> Unit) {
     Card(
@@ -334,7 +332,6 @@ private fun DisplayModeSettingRow(mode: DisplayMode, onModeChange: (DisplayMode)
     }
 }
 
-/** Pure black or the Material baseline neutrals, whatever the colour source is. */
 @Composable
 private fun DarkThemeSettingRow(blackBackground: Boolean, onBlackBackgroundChange: (Boolean) -> Unit) {
     Card(
@@ -364,7 +361,6 @@ private fun DarkThemeSettingRow(blackBackground: Boolean, onBlackBackgroundChang
     }
 }
 
-/** Wallpaper colours or the app's own schemes — Android 12 and later only. */
 @Composable
 private fun ColorSourceSettingRow(source: ColorSource, onSourceChange: (ColorSource) -> Unit) {
     Card(
@@ -396,7 +392,6 @@ private fun ColorSourceSettingRow(source: ColorSource, onSourceChange: (ColorSou
     }
 }
 
-/** A numeric setting: shows its value, and swaps in a field to change it. */
 @Composable
 private fun EditableIntSettingRow(title: String, value: Int, onSave: (Int) -> Unit) {
     var editing by remember { mutableStateOf(false) }

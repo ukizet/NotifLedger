@@ -1,10 +1,7 @@
-# Ignore Gradle project-specific cache directory
 .gradle
 
-# Sandbox-local Gradle user home (read-only ~/.gradle otherwise)
 .gradle-user-home
 
-# Ignore Gradle build output directory
 build
 
 .android
@@ -12,15 +9,11 @@ build
 
 local.properties
 
-# Local device screenshots (contain real transaction data)
 notifledger-screenshots/
 
-# Local opencode session config
 .opencode/
 
-# Signing material must never be committed
 *.jks
 *.keystore
 
-# Kotlin build and session directory
 .kotlin/

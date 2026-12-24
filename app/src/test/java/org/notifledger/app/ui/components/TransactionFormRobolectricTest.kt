@@ -18,11 +18,6 @@ import org.notifledger.app.model.Source
 import org.notifledger.app.model.Transaction
 import org.notifledger.app.ui.NotifLedgerTheme
 
-/**
- * The manual-entry path through the form: what Save hands back, and what the
- * form refuses to save. The payee only exists in the collapsible details
- * section, and quick-add mode adds the payment leg from the default account.
- */
 @RunWith(AndroidJUnit4::class)
 class TransactionFormRobolectricTest {
 
@@ -139,7 +134,6 @@ class TransactionFormRobolectricTest {
         source = Source.Manual,
     )
 
-    // The details section is still collapsed, so the posting amount is the only Amount field.
     private fun typeAmount(amount: String) {
         compose.onNodeWithText("Amount").performScrollTo().performTextInput(amount)
     }

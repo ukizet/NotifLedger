@@ -32,8 +32,10 @@ import org.notifledger.app.R
 import org.notifledger.app.stats.PeriodTotal
 import kotlin.math.roundToInt
 
-/** Exchange-chart green, the one colour that reads as "price line" on black. */
 private val LineColor = Color(0xFF0ECB81)
+
+private const val LINE_TOP_FRACTION = 0.08f
+private const val LINE_FLOOR_FRACTION = 0.96f
 
 @Composable
 fun SpendingLineChart(
@@ -156,22 +158,17 @@ private fun AxisLabel(period: String) {
     )
 }
 
-/** Index of the point nearest [x] in a chart [width] wide carrying [count] evenly spaced points. */
 internal fun nearestPointIndex(x: Float, width: Float, count: Int): Int {
     if (count <= 1 || width <= 0f) return 0
     val slot = width / (count - 1)
     return (x / slot).roundToInt().coerceIn(0, count - 1)
 }
 
-/**
- * The points the line is drawn through: evenly spaced from left to right, the
- * largest value near the top. A window that spent nothing lies on the floor.
- */
 internal fun lineChartPoints(values: List<Float>, size: Size): List<Offset> {
     if (values.isEmpty()) return emptyList()
     val max = maxOf(0f, values.max())
-    val top = size.height * 0.08f
-    val floor = size.height * 0.96f
+    val top = size.height * LINE_TOP_FRACTION
+    val floor = size.height * LINE_FLOOR_FRACTION
     return values.mapIndexed { index, value ->
         val x = if (values.size > 1) size.width * index / (values.size - 1) else size.width / 2f
         val y = if (max <= 0f) floor else floor - value / max * (floor - top)

@@ -21,10 +21,6 @@ import org.robolectric.Robolectric
 import java.io.File
 import java.time.LocalDateTime
 
-/**
- * [JournalRepository] against the shared fake provider: the real ContentResolver
- * read/write path, the pre-write backup, and backup rotation.
- */
 @RunWith(AndroidJUnit4::class)
 class JournalRepositoryRobolectricTest {
 
@@ -155,7 +151,6 @@ class JournalRepositoryRobolectricTest {
 
     private fun seedTenBackups(): List<File> {
         val dir = backupDirectory().apply { mkdirs() }
-        // Relative to now so the new backup is the newest whatever the test clock says.
         val base = LocalDateTime.now().minusMinutes(1)
         return (1..10).map { offset ->
             val name = JournalBackup.fileName(base.plusSeconds(offset.toLong()))
@@ -163,10 +158,6 @@ class JournalRepositoryRobolectricTest {
         }
     }
 
-    /**
-     * Backup names carry milliseconds; two appends inside the same millisecond
-     * would land on one file name and keep a single recovery point.
-     */
     private fun waitForNextMillisecond() {
         Thread.sleep(10)
     }
@@ -189,7 +180,6 @@ class JournalRepositoryRobolectricTest {
     private companion object {
         private val JOURNAL_URI = InMemoryJournalProvider.URI.toString()
 
-        /** Second entry of [twoEntryJournal] starts on line 4. */
         private const val SECOND_ENTRY_OFFSET = 4
 
         private val oneEntryJournal = """

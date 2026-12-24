@@ -1,13 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-  Adaptive launcher icon foreground: the NotifLedger mark — two rounded chevrons
-  that read as an N, with a notification dot.
-
-  The letter is centred on the 108dp adaptive canvas, which is what the launcher
-  centres when it masks the icon. The dot is tucked into its top-right corner so
-  the pair still fits inside the 66dp circle the launcher guarantees to show.
-  Geometry mirrors assets/readme/logo.svg.
--->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
@@ -27,7 +18,6 @@
         android:strokeLineCap="round"
         android:strokeLineJoin="round" />
 
-    <!-- The dot keeps a background-coloured halo so it never touches the stroke. -->
     <path
         android:pathData="M63.79,34.42 a6.82,6.82 0 1,0 13.64,0 a6.82,6.82 0 1,0 -13.64,0 Z"
         android:fillColor="#0C0E12" />

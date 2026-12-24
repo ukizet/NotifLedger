@@ -10,10 +10,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.notifledger.app.model.ColorSource
 
-/**
- * The dark canvas is a separate choice from the colour source: pure black for
- * OLED, or the Material baseline neutrals.
- */
 @RunWith(AndroidJUnit4::class)
 class ThemeBlackBackgroundRobolectricTest {
 

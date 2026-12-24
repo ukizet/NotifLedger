@@ -6,16 +6,10 @@ import org.notifledger.app.model.TransactionFilter
 import org.yaml.snakeyaml.Yaml
 import java.io.File
 
-/**
- * Reads and writes transaction filters as YAML files.
- */
 object FilterIO {
 
     private val yaml = Yaml()
 
-    /**
-     * Load transaction filters from a single YAML file.
-     */
     fun loadFilters(dir: File): List<TransactionFilter> {
         val file = File(dir, "filters.yaml")
         if (!file.exists()) return emptyList()

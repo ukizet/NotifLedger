@@ -4,12 +4,10 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.temporal.ChronoUnit
 
-/** An inclusive calendar window. */
 data class DateRange(val start: LocalDate, val end: LocalDate) {
     val dayCount: Int = ChronoUnit.DAYS.between(start, end).toInt() + 1
 }
 
-/** The quick windows the statistics period picker offers above the month list. */
 enum class PeriodPreset { LAST_7_DAYS, LAST_30_DAYS, THIS_YEAR, LAST_YEAR }
 
 fun PeriodPreset.dateRange(today: LocalDate): DateRange = when (this) {
@@ -24,6 +22,5 @@ fun PeriodPreset.dateRange(today: LocalDate): DateRange = when (this) {
 
 fun monthRange(month: YearMonth): DateRange = DateRange(month.atDay(1), month.atEndOfMonth())
 
-/** The last [count] months, the current one first. */
 fun recentMonths(today: LocalDate, count: Int): List<YearMonth> =
     (0 until count).map { YearMonth.from(today).minusMonths(it.toLong()) }

@@ -12,14 +12,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
 
-/**
- * Properties of the generic amount heuristic.
- *
- * The example-based ParserEngineTest pins individual notification wordings;
- * these properties pin the rules that must hold for every wording — a
- * currency-adjacent number is recovered exactly, grouping never changes the
- * value, a card mask is never the amount, and the parser is total.
- */
 class ParserEnginePropertyTest {
 
     private val expenseAccount = "expenses:unknown"

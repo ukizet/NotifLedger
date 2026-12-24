@@ -10,7 +10,6 @@ import org.notifledger.app.model.Source
 
 class NotificationHandlerTest {
 
-    // ── shouldProcess ────────────────────────────────────────────────────────
 
     @Test
     fun `empty allowed set returns false`() {
@@ -34,7 +33,6 @@ class NotificationHandlerTest {
         assertFalse(NotificationHandler.shouldProcess("com.not.allowed", allowed))
     }
 
-    // ── parseTransaction ─────────────────────────────────────────────────────
 
     @Test
     fun `parseTransaction returns transaction for valid notification`() {
@@ -84,7 +82,6 @@ class NotificationHandlerTest {
         assertEquals("EUR", result.postings[1].currency)
     }
 
-    // ── createBestEffortTransaction ──────────────────────────────────────────
 
     @Test
     fun `best-effort transaction has correct structure`() {
@@ -136,7 +133,6 @@ class NotificationHandlerTest {
         assertEquals("EUR", tx.postings[1].currency)
     }
 
-    // ── processNotification (integration) ────────────────────────────────────
 
     @Test
     fun `processNotification returns parsed transaction when number found`() {
@@ -173,7 +169,6 @@ class NotificationHandlerTest {
             text = "",
             defaultAccount = "assets:bank:checking",
         )
-        // No number in empty text + title "SMS" = no number found → best-effort
         assertEquals("SMS", result.payee)
         assertEquals("", result.postings[0].amount)
         assertEquals("", result.postings[1].amount)
@@ -204,7 +199,6 @@ class NotificationHandlerTest {
         assertEquals("EUR", result.postings[1].currency)
     }
 
-    // ── matchCategory ────────────────────────────────────────────────────────
 
     @Test
     fun `matchCategory returns default when no rules`() {
@@ -264,7 +258,6 @@ class NotificationHandlerTest {
         assertEquals("expenses:groceries", account)
     }
 
-    // ── parseTransaction with rules ──────────────────────────────────────────
 
     @Test
     fun `parseTransaction uses rule-matched account`() {
@@ -292,7 +285,6 @@ class NotificationHandlerTest {
         assertEquals("expenses:unknown", result!!.postings[0].account)
     }
 
-    // ── createBestEffortTransaction with rules ───────────────────────────────
 
     @Test
     fun `best-effort uses rule-matched account`() {
@@ -306,7 +298,6 @@ class NotificationHandlerTest {
         assertEquals("expenses:kiwi", tx.postings[0].account)
     }
 
-    // ── processNotification with rules ───────────────────────────────────────
 
     @Test
     fun `processNotification uses rules for parsed transaction`() {

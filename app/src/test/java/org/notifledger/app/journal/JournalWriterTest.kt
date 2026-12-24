@@ -92,7 +92,6 @@ class JournalWriterTest {
         val entries = JournalWriter.readAll(entry)
         assertEquals(1, entries.size)
         assertEquals("2026-07-12", entries[0].date)
-        // No payee on the line — parseEntry falls back to the first account.
         assertEquals("expenses:groceries", entries[0].payee)
     }
 
@@ -370,7 +369,6 @@ class JournalWriterTest {
 
     @Test
     fun `replaceInContent with multi-entry content preserves blank line separator`() {
-        // Content: 8 newlines → .lines() produces 9 elements (including trailing empties)
         val content = ("2026-07-12 Rema 1000\n" +
                 "    expenses:groceries              184.50 NOK\n" +
                 "    assets:bank:checking           -184.50 NOK\n" +
@@ -391,14 +389,12 @@ class JournalWriterTest {
         val lines = result.lines()
         assertEquals("blank line separator between entries must be preserved", "", lines[3])
         assertEquals("second entry should follow the blank separator", "2026-07-13 Kiwi", lines[4])
-        // Old amount should be gone, new amount present
         assertEquals(false, result.contains("184.50"))
         assertEquals(true, result.contains("200.00"))
     }
 
     @Test
     fun `replaceInContent with last entry adds blank line separator`() {
-        // Content: 8 newlines → .lines() produces 9 elements
         val content = ("2026-07-12 Rema 1000\n" +
                 "    expenses:groceries              184.50 NOK\n" +
                 "    assets:bank:checking           -184.50 NOK\n" +
@@ -420,14 +416,12 @@ class JournalWriterTest {
         assertEquals("blank line separator between entries must be preserved", "", lines[3])
         assertEquals("first entry unchanged", "2026-07-12 Rema 1000", lines[0])
         assertEquals("second entry updated", "2026-07-13 Kiwi", lines[4])
-        // Old amount should be gone, new amount present
         assertEquals(false, result.contains("95.00"))
         assertEquals(true, result.contains("100.00"))
     }
 
     @Test
     fun `replaceInContent with entry at end of file without trailing newline`() {
-        // Content ends without \n → .lines() produces 7 elements (no trailing empty)
         val content = ("2026-07-12 Rema 1000\n" +
                 "    expenses:groceries              184.50 NOK\n" +
                 "    assets:bank:checking           -184.50 NOK\n" +
@@ -448,7 +442,6 @@ class JournalWriterTest {
         assertEquals(7, lines.size)
         assertEquals("blank line separator between entries must be preserved", "", lines[3])
         assertEquals("2026-07-13 Kiwi", lines[4])
-        // Old amount should be gone, new amount present
         assertEquals(false, result.contains("95.00"))
         assertEquals(true, result.contains("100.00"))
     }
@@ -465,7 +458,7 @@ class JournalWriterTest {
             "    assets:bank:checking             -95.00 NOK",
         )
         val count = JournalWriter.countEntryLines(lines, 0)
-        assertEquals(3, count)  // date line + 2 posting lines; blank line NOT counted
+        assertEquals(3, count)
     }
 
     @Test
@@ -480,7 +473,6 @@ class JournalWriterTest {
         val result = JournalWriter.deleteFromContent(content, 0).content
         assertEquals(false, result.contains("Rema 1000"))
         assertEquals(true, result.contains("2026-07-13 Kiwi"))
-        // No blank line before the remaining entry
         val lines = result.lines()
         assertEquals("2026-07-13 Kiwi", lines[0])
     }
@@ -497,7 +489,6 @@ class JournalWriterTest {
         val result = JournalWriter.deleteFromContent(content, 4).content
         assertEquals(true, result.contains("2026-07-12 Rema 1000"))
         assertEquals(false, result.contains("Kiwi"))
-        // Result should not end with a blank line
         assertEquals(false, result.endsWith("\n"))
     }
 

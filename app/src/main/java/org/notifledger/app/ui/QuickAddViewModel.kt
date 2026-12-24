@@ -15,7 +15,6 @@ import org.notifledger.app.NotifLedgerApp
 import org.notifledger.app.model.Transaction
 import org.notifledger.app.settings.SettingsManager
 
-/** State for the manual quick-add screen. */
 class QuickAddViewModel(application: Application) : AndroidViewModel(application) {
 
     private val app = getApplication<NotifLedgerApp>()

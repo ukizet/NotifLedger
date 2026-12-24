@@ -10,7 +10,6 @@ import kotlinx.coroutines.flow.stateIn
 import org.notifledger.app.NotifLedgerApp
 import org.notifledger.app.journal.JournalEntry
 
-/** State for the statistics screen. */
 class StatisticsViewModel(application: Application) : AndroidViewModel(application) {
 
     private val app = getApplication<NotifLedgerApp>()

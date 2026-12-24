@@ -21,10 +21,6 @@ import org.notifledger.app.testing.InMemoryJournalProvider
 import org.notifledger.app.testing.writeJournal
 import org.robolectric.Robolectric
 
-/**
- * [RawJournalViewModel]: it reports the raw document, and a null read is what
- * the screen turns into its error state.
- */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
 class RawJournalViewModelRobolectricTest {
@@ -33,7 +29,6 @@ class RawJournalViewModelRobolectricTest {
 
     @Before
     fun setUp() {
-        // viewModelScope runs on Dispatchers.Main.immediate.
         Dispatchers.setMain(UnconfinedTestDispatcher())
         app = ApplicationProvider.getApplicationContext<NotifLedgerApp>()
         Robolectric.setupContentProvider(
@@ -67,11 +62,6 @@ class RawJournalViewModelRobolectricTest {
         }
     }
 
-    /**
-     * RawJournalScreen maps a null read to its private RawLoadState.Error, so
-     * null is the error signal this ViewModel must produce when the resolver
-     * cannot open the document.
-     */
     @Test
     fun `reading a missing document returns null which the screen shows as an error`() {
         val viewModel = RawJournalViewModel(app)
@@ -79,10 +69,6 @@ class RawJournalViewModelRobolectricTest {
         assertNull(runBlocking { viewModel.readRawJournal(JOURNAL_URI) })
     }
 
-    /**
-     * A readable but empty document is not an error: the screen maps blank text
-     * to its RawLoadState.Empty.
-     */
     @Test
     fun `reading an empty journal returns blank text not an error`() {
         app.contentResolver.writeJournal(InMemoryJournalProvider.URI, "")
